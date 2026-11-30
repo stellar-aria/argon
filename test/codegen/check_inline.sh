@@ -3,12 +3,12 @@
 # ArgonHalf, or anything in the argon, neon or mve namespaces. It also fails on any call to a standard library
 # function, which inside Argon's loops is a helper such as std::min or std::array::operator[] that the library doesn't
 # mark always-inline. The probe is compiled with -fno-inline-functions, under which clang emits and calls whatever
-# isn't marked [[gnu::always_inline]]. The check is on mangled names, so a lambda that merely takes an Argon argument
-# isn't flagged.
+# isn't marked [[gnu::always_inline]]. The check is on mangled names: a lambda defined inside an Argon function
+# (_ZZN...) is Argon's and is flagged; a lambda that merely takes an Argon argument isn't.
 # usage: check_inline.sh <objdump> <object>
 set -euo pipefail
 asm=$("$1" -dr "$2")
-argon='_ZN[KVRO]*(5Argon|9ArgonHalf|5argon|4neon|3mve)[^ >+]*'
+argon='_ZZ?N[KVRO]*(5Argon|9ArgonHalf|5argon|4neon|3mve)[^ >+]*'
 std='_Z(N[KVRO]*)?St[^ >+]*'
 if ! grep -qE '^[0-9a-f]+ <inline_[a-z0-9_]+>:' <<<"$asm"; then
   echo "no inline_* functions found"
