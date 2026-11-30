@@ -1,0 +1,49 @@
+<map id="include/argon/helpers/bit_cast.hpp" name="include/argon/helpers/bit_cast.hpp">
+<area shape="rect" id="Node000001" title="An always&#45;inline std::bit_cast." alt="" coords="321,5,482,50"/>
+<area shape="rect" id="Node000002" href="$predicate_8hpp.html" title="A per&#45;lane boolean for a SIMD vector type, as returned by comparisons." alt="" coords="370,98,572,126"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="429,59,462,97,457,98,429,65"/>
+<area shape="rect" id="Node000003" href="$argon_2vector_8hpp_source.html" title=" " alt="" coords="311,174,492,201"/>
+<area shape="poly" id="edge30_Node000001_Node000003" title=" " alt="" coords="374,60,360,94,358,109,360,125,373,151,391,173,385,173,369,154,355,126,352,109,355,92,371,65"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="446,139,416,175,412,171,450,135"/>
+<area shape="rect" id="Node000004" href="$argon_8hpp_source.html" title=" " alt="" coords="210,443,347,471"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="358,211,337,229,317,251,303,275,293,301,281,356,279,406,280,444,275,442,273,406,276,356,288,300,298,273,313,248,334,225,362,208"/>
+<area shape="rect" id="Node000009" href="$argon__full_8hpp_source.html" title=" " alt="" coords="632,249,782,294"/>
+<area shape="poly" id="edge8_Node000003_Node000009" title=" " alt="" coords="465,203,633,249,628,251,465,208"/>
+<area shape="rect" id="Node000017" href="$argon__half_8hpp_source.html" title=" " alt="" coords="326,249,476,294"/>
+<area shape="poly" id="edge27_Node000003_Node000017" title=" " alt="" coords="402,215,404,250,399,248,400,220"/>
+<area shape="rect" id="Node000005" href="$interleaved_8hpp_source.html" title=" " alt="" coords="5,527,179,572"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="236,480,138,529,136,524,240,476"/>
+<area shape="rect" id="Node000006" href="$argon_2vectorize_2store_8hpp_source.html" title=" " alt="" coords="400,527,573,572"/>
+<area shape="poly" id="edge5_Node000004_Node000006" title=" " alt="" coords="323,475,439,526,434,527,322,480"/>
+<area shape="rect" id="Node000008" href="$store__interleaved_8hpp_source.html" title=" " alt="" coords="203,527,376,572"/>
+<area shape="poly" id="edge7_Node000004_Node000008" title=" " alt="" coords="283,484,289,528,284,526,281,488"/>
+<area shape="rect" id="Node000007" href="$ptr_8hpp_source.html" title=" " alt="" coords="757,620,931,665"/>
+<area shape="poly" id="edge6_Node000006_Node000007" title=" " alt="" coords="587,574,761,619,756,620,586,579"/>
+<area shape="poly" id="edge9_Node000009_Node000004" title=" " alt="" coords="614,285,471,310,406,326,361,344,344,361,324,389,288,445,284,441,319,386,340,358,359,340,404,321,470,304,619,282"/>
+<area shape="poly" id="edge25_Node000009_Node000006" title=" " alt="" coords="687,305,631,389,559,481,512,529,509,525,555,478,627,386,683,308"/>
+<area shape="poly" id="edge24_Node000009_Node000007" title=" " alt="" coords="797,288,894,317,948,338,1002,364,1054,396,1103,433,1145,476,1180,526,1188,550,1186,562,1179,574,1163,587,1139,599,1076,617,1003,630,931,638,931,632,1002,625,1075,612,1137,594,1160,583,1175,570,1181,560,1183,551,1175,529,1141,479,1099,437,1051,400,1000,369,946,343,893,323,797,294"/>
+<area shape="rect" id="Node000010" href="$pointer__vector_8hpp.html" title="A vector of pointers, one per lane, for gathering from and scattering to several buffers in lockstep." alt="" coords="1240,342,1400,387"/>
+<area shape="poly" id="edge10_Node000009_Node000010" title=" " alt="" coords="797,280,993,305,1222,339,1243,345,1237,346,1221,345,992,310,797,286"/>
+<area shape="rect" id="Node000011" href="$first__n_8hpp.html" title="NEON loads and stores of a loop&#39;s final, partial vector, branching on its scalar lane count." alt="" coords="372,342,545,387"/>
+<area shape="poly" id="edge11_Node000009_Node000011" title=" " alt="" coords="631,301,519,344,517,339,635,298"/>
+<area shape="rect" id="Node000012" href="$for__each_8hpp.html" title="A loop over n elements a vector at a time, final partial vector included, shaped so that Helium compi..." alt="" coords="372,435,545,479"/>
+<area shape="poly" id="edge20_Node000009_Node000012" title=" " alt="" coords="668,302,616,344,559,389,492,436,489,432,556,385,613,340,663,305"/>
+<area shape="rect" id="Node000013" href="$tail_8hpp.html" title="Vectorized views that also visit the final, partial vector of a range (see with_tail() on the views)." alt="" coords="620,435,793,479"/>
+<area shape="poly" id="edge26_Node000009_Node000013" title=" " alt="" coords="708,307,709,436,704,433,705,312"/>
+<area shape="rect" id="Node000014" href="$argon_2vectorize_2load_8hpp_source.html" title=" " alt="" coords="597,527,771,572"/>
+<area shape="poly" id="edge21_Node000009_Node000014" title=" " alt="" coords="742,302,776,339,804,384,814,408,818,433,817,457,808,481,782,509,750,529,748,525,779,505,803,478,812,456,813,433,809,410,799,386,771,343,741,307"/>
+<area shape="rect" id="Node000015" href="$load__interleaved_8hpp_source.html" title=" " alt="" coords="795,527,968,572"/>
+<area shape="poly" id="edge22_Node000009_Node000015" title=" " alt="" coords="763,300,788,319,809,340,838,389,859,440,873,489,880,528,876,526,868,490,854,442,833,391,805,344,784,323,762,305"/>
+<area shape="rect" id="Node000016" href="$load__store_8hpp_source.html" title=" " alt="" coords="992,527,1165,572"/>
+<area shape="poly" id="edge23_Node000009_Node000016" title=" " alt="" coords="767,298,840,340,906,388,968,440,1060,528,1055,527,964,444,902,392,837,344,767,304"/>
+<area shape="poly" id="edge12_Node000011_Node000012" title=" " alt="" coords="460,400,461,436,456,433,457,404"/>
+<area shape="poly" id="edge13_Node000011_Node000013" title=" " alt="" coords="532,390,650,434,645,435,532,395"/>
+<area shape="poly" id="edge14_Node000013_Node000005" title=" " alt="" coords="602,473,558,482,374,504,191,530,180,532,178,527,190,525,373,499,557,477,607,472"/>
+<area shape="poly" id="edge18_Node000013_Node000006" title=" " alt="" coords="643,485,540,529,538,524,638,486"/>
+<area shape="poly" id="edge19_Node000013_Node000008" title=" " alt="" coords="603,481,377,532,376,527,608,479"/>
+<area shape="poly" id="edge15_Node000013_Node000014" title=" " alt="" coords="700,493,691,529,687,525,696,496"/>
+<area shape="poly" id="edge16_Node000013_Node000015" title=" " alt="" coords="763,484,842,527,837,527,762,489"/>
+<area shape="poly" id="edge17_Node000013_Node000016" title=" " alt="" coords="809,480,994,527,989,527,808,486"/>
+<area shape="poly" id="edge28_Node000017_Node000004" title=" " alt="" coords="352,305,336,323,318,344,304,369,294,397,283,444,278,441,289,395,299,367,314,340,332,319,356,302"/>
+<area shape="poly" id="edge29_Node000017_Node000011" title=" " alt="" coords="424,304,448,342,443,342,422,310"/>
+</map>

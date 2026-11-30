@@ -1,5 +1,7 @@
 var NAVTREEINDEX1 =
 {
+"classargon_1_1Predicate.html#a6c6096ae4eedcb0a32bf2fb487ec2cb6":[7,0,0,7,13],
+"classargon_1_1Predicate.html#a6c6096ae4eedcb0a32bf2fb487ec2cb6":[9,0,0,8,13],
 "classargon_1_1Predicate.html#a6d627de7cb8f6f6c3082e11d22b12fb6":[7,0,0,7,5],
 "classargon_1_1Predicate.html#a6d627de7cb8f6f6c3082e11d22b12fb6":[9,0,0,8,5],
 "classargon_1_1Predicate.html#a71df1c639e0fda1881b2653d5c832da4":[7,0,0,7,12],
@@ -247,7 +249,5 @@ var NAVTREEINDEX1 =
 "classargon_1_1Vector.html#aad381cc8d7c155e3bee7e5dfbde36527":[7,0,0,3,130],
 "classargon_1_1Vector.html#aad381cc8d7c155e3bee7e5dfbde36527":[9,0,0,4,130],
 "classargon_1_1Vector.html#ab2bf25e981460042b2c03c7de78d9fa9":[7,0,0,3,88],
-"classargon_1_1Vector.html#ab2bf25e981460042b2c03c7de78d9fa9":[9,0,0,4,88],
-"classargon_1_1Vector.html#ab2d42853b6087a1d35657945c2a75b52":[7,0,0,3,76],
-"classargon_1_1Vector.html#ab2d42853b6087a1d35657945c2a75b52":[9,0,0,4,76]
+"classargon_1_1Vector.html#ab2bf25e981460042b2c03c7de78d9fa9":[9,0,0,4,88]
 };

@@ -19,7 +19,9 @@ var NAVTREEINDEX0 =
 "arm__simd_2helpers_2vector_8hpp_source.html":[10,0,0,1,0,15],
 "arm__simd_2helpers_8hpp_source.html":[10,0,0,1,4],
 "arm__simd_8hpp_source.html":[10,0,0,3],
-"bool_8hpp_source.html":[10,0,0,0,0,1],
+"bit__cast_8hpp.html":[10,0,0,0,0,1],
+"bit__cast_8hpp_source.html":[10,0,0,0,0,1],
+"bool_8hpp_source.html":[10,0,0,0,0,2],
 "classArgon.html":[9,0,3],
 "classArgon.html#a03900697090f9825368dd3abf3a531d7":[9,0,3,71],
 "classArgon.html#a03a6538d444ed34cacb5264abf9fbf3d":[9,0,3,67],
@@ -247,7 +249,5 @@ var NAVTREEINDEX0 =
 "classargon_1_1Predicate.html#a4dae62df59c35c4cf2017b5012a1d593":[7,0,0,7,15],
 "classargon_1_1Predicate.html#a4dae62df59c35c4cf2017b5012a1d593":[9,0,0,8,15],
 "classargon_1_1Predicate.html#a558da079aa93fbbd07d01fb3a569f4e1":[7,0,0,7,1],
-"classargon_1_1Predicate.html#a558da079aa93fbbd07d01fb3a569f4e1":[9,0,0,8,1],
-"classargon_1_1Predicate.html#a6c6096ae4eedcb0a32bf2fb487ec2cb6":[7,0,0,7,13],
-"classargon_1_1Predicate.html#a6c6096ae4eedcb0a32bf2fb487ec2cb6":[9,0,0,8,13]
+"classargon_1_1Predicate.html#a558da079aa93fbbd07d01fb3a569f4e1":[9,0,0,8,1]
 };

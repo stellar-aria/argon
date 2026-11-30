@@ -1,5 +1,7 @@
 var NAVTREEINDEX2 =
 {
+"classargon_1_1Vector.html#ab2d42853b6087a1d35657945c2a75b52":[7,0,0,3,76],
+"classargon_1_1Vector.html#ab2d42853b6087a1d35657945c2a75b52":[9,0,0,4,76],
 "classargon_1_1Vector.html#ab3bace955fc2ce7f01f70d43d71aae3f":[7,0,0,3,118],
 "classargon_1_1Vector.html#ab3bace955fc2ce7f01f70d43d71aae3f":[9,0,0,4,118],
 "classargon_1_1Vector.html#ab4ec5353590c1506fa2a972996fe206c":[7,0,0,3,150],
@@ -175,7 +177,7 @@ var NAVTREEINDEX2 =
 "first__n_8hpp.html":[10,0,0,0,1,0],
 "first__n_8hpp_source.html":[10,0,0,0,1,0],
 "float_8hpp_source.html":[10,0,0,1,1,0],
-"float__fixups_8hpp_source.html":[10,0,0,0,0,2],
+"float__fixups_8hpp_source.html":[10,0,0,0,0,3],
 "for__each_8hpp.html":[10,0,0,0,1,1],
 "for__each_8hpp_source.html":[10,0,0,0,1,1],
 "fp16__scalar_8hpp_source.html":[10,0,0,1,2,0,3],
@@ -246,8 +248,6 @@ var NAVTREEINDEX2 =
 "interleaved_8hpp_source.html":[10,0,0,0,1,2],
 "lane_8hpp_source.html":[10,0,0,0,6],
 "lane__helpers_8hpp_source.html":[10,0,0,1,0,3],
-"lane__scalar_8hpp.html":[10,0,0,0,0,3],
-"lane__scalar_8hpp_source.html":[10,0,0,0,0,3],
-"load__interleaved_8hpp_source.html":[10,0,0,0,1,4],
-"load__store_8hpp_source.html":[10,0,0,0,1,5]
+"lane__scalar_8hpp.html":[10,0,0,0,0,4],
+"lane__scalar_8hpp_source.html":[10,0,0,0,0,4]
 };

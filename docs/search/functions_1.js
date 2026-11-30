@@ -1,7 +1,7 @@
 var searchData=
 [
   ['begin_0',['begin',['../structargon_1_1vectorize_1_1load.html#a79422902332281fc7cfc764f16e6b2a4',1,'argon::vectorize::load::begin()'],['../structargon_1_1vectorize_1_1load__store.html#a465e12e0da34739e2d74e3d55684536c',1,'argon::vectorize::load_store::begin()']]],
-  ['bit_5fcast_1',['bit_cast',['../namespaceargon.html#a35ccb72e5151256ea18f0cf812ab71d5',1,'argon']]],
+  ['bit_5fcast_1',['bit_cast',['../namespaceargon.html#a35ccb72e5151256ea18f0cf812ab71d5',1,'argon::bit_cast()'],['../namespaceargon_1_1helpers.html#ace8c17c3993cbf5c284a36539190b1d9',1,'argon::helpers::bit_cast()']]],
   ['bitreverse_2',['BitReverse',['../classArgon.html#ad25beeaedace10abc6e8d9af8b1c871f',1,'Argon']]],
   ['bitwiseand_3',['BitwiseAnd',['../classargon_1_1Vector.html#a5ce169ea39053ca043aa01d20163c8b1',1,'argon::Vector']]],
   ['bitwiseandnot_4',['BitwiseAndNot',['../classargon_1_1Vector.html#adf81303d33688352129c9c6c5acbec54',1,'argon::Vector']]],
