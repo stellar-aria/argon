@@ -146,4 +146,85 @@ void inline_for_each_interleaved_rgb(int16_t* rgb, ptrdiff_t pixels) {
   });
 }
 
+// ── the lane-by-lane operations (utility::constexpr_for and the lambdas it steps) ──
+// Each of these steps its lanes with utility::constexpr_for over a lambda; under -fno-inline-functions both must still
+// inline. The probes' own lambdas are always-inline, so a call left in a loop is Argon's.
+
+using U32 = Argon<uint32_t>;
+
+// A masked load and a masked store: only the lanes above zero.
+void inline_masked_load_store(int32_t* out, const int32_t* in, ptrdiff_t vectors) {
+  for (ptrdiff_t i = 0; i < vectors; ++i) {
+    const I32 v = I32::Load(in + i * I32::lanes);
+    const auto positive = v > I32{0};
+    I32::Load(in + i * I32::lanes, positive).StoreTo(out + i * I32::lanes, positive);
+  }
+}
+
+// A gather by element index and by byte offset, and a scatter by element index.
+void inline_gather_scatter(int32_t* out, const int32_t* table, const uint32_t* index, ptrdiff_t vectors) {
+  for (ptrdiff_t i = 0; i < vectors; ++i) {
+    const U32 at = U32::Load(index + i * U32::lanes);
+    const I32 a = I32::LoadGatherOffsetIndex(table, at);
+    const I32 b = I32::LoadGatherOffsetBytes(table, at << 2);
+    (a + b).StoreScatterOffsetIndex(out, at);
+  }
+}
+
+// A de-interleaving gather: pairs at each index.
+void inline_gather_interleaved(int32_t* out, const int32_t* table, const uint32_t* index, ptrdiff_t vectors) {
+  for (ptrdiff_t i = 0; i < vectors; ++i) {
+    auto pair = I32::LoadGatherOffsetIndexInterleaved<2>(table, U32::Load(index + i * U32::lanes));
+    (pair.data()[0] + pair.data()[1]).StoreTo(out + i * I32::lanes);
+  }
+}
+
+// Several vectors from consecutive memory.
+void inline_load_multi(int32_t* out, const int32_t* in, ptrdiff_t vectors) {
+  for (ptrdiff_t i = 0; i < vectors; ++i) {
+    auto two = I32::LoadMulti<2>(in + i * 2 * I32::lanes);
+    (two.data()[0] + two.data()[1]).StoreTo(out + i * I32::lanes);
+  }
+}
+
+// Built from a generator, with and without the lane's index.
+void inline_generate(int32_t* out, ptrdiff_t vectors) {
+  int32_t n = 0;
+  for (ptrdiff_t i = 0; i < vectors; ++i) {
+    const I32 a = I32::Generate([&]() __attribute__((always_inline)) { return n++; });
+    const I32 b = I32::GenerateWithIndex([](int32_t lane) __attribute__((always_inline)) { return lane; });
+    (a + b).StoreTo(out + i * I32::lanes);
+  }
+}
+
+// A lane-by-lane map, map with index, two-vector map, and in-place each_lane.
+void inline_map(int32_t* out, const int32_t* in, ptrdiff_t vectors) {
+  for (ptrdiff_t i = 0; i < vectors; ++i) {
+    I32 v = I32::Load(in + i * I32::lanes);
+    const I32 a = v.map([](int32_t x) __attribute__((always_inline)) { return x * 3; });
+    const I32 b = v.map_with_index([](int32_t x, int lane) __attribute__((always_inline)) { return x + lane; });
+    const I32 c = a.map2(b, [](int32_t x, int32_t y) __attribute__((always_inline)) { return x - y; });
+    v.each_lane([](int32_t& x) __attribute__((always_inline)) { x = x ^ 1; });
+    (c + v).StoreTo(out + i * I32::lanes);
+  }
+}
+
+// A predicate's lanes queried, and converted to another lane type of the same width to mask a float store.
+void inline_predicate_queries(float* out, const int32_t* in, int32_t* counts, ptrdiff_t vectors) {
+  int32_t any = 0;
+  int32_t all = 0;
+  int32_t active = 0;
+  for (ptrdiff_t i = 0; i < vectors; ++i) {
+    const auto positive = I32::Load(in + i * I32::lanes) > I32{0};
+    any += positive.Any() ? 1 : 0;
+    all += positive.All() ? 1 : 0;
+    active += static_cast<int32_t>(positive.Count());
+    const Argon<float>::argon_bool_type as_float{positive};
+    Argon<float>{1.f}.StoreTo(out + i * I32::lanes, as_float);
+  }
+  counts[0] = any;
+  counts[1] = all;
+  counts[2] = active;
+}
+
 }  // extern "C"
