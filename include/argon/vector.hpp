@@ -13,6 +13,7 @@
 #include "arm_simd/helpers/vec64.hpp"
 #include "features.h"
 #include "helpers.hpp"
+#include "helpers/bit_cast.hpp"
 #include "helpers/bool.hpp"
 #include "helpers/float_fixups.hpp"
 #include "helpers/mve_compare.hpp"
@@ -210,8 +211,8 @@ class Vector {
     // Build via a scalar array + Load rather than subscripting the raw vector:
     // MSVC's SIMDe vector types are structs with no operator[].
     std::array<scalar_type, lanes> out;
-    utility::constexpr_for<0, lanes, 1>([&]<size_t i>() {  //
-      out[i] = body();
+    utility::constexpr_for<0, lanes, 1>([&]<size_t i>() ARGON_LAMBDA_INLINE {  //
+      out.data()[i] = body();
     });
     return Load(out.data());
   }
@@ -227,8 +228,8 @@ class Vector {
     // Build via a scalar array + Load rather than subscripting the raw vector:
     // MSVC's SIMDe vector types are structs with no operator[].
     std::array<scalar_type, lanes> out;
-    utility::constexpr_for<0, lanes, 1>([&]<size_t i>() {  //
-      out[i] = body(i);
+    utility::constexpr_for<0, lanes, 1>([&]<size_t i>() ARGON_LAMBDA_INLINE {  //
+      out.data()[i] = body(i);
     });
     return Load(out.data());
   }
@@ -690,8 +691,8 @@ class Vector {
 #ifdef ARGON_PLATFORM_MVE
     // MVE has no vrsqrte: take the bit-level initial guess, then one Newton-Raphson step, which lands within NEON's
     // estimate precision (~1/256).
-    const auto bits = std::bit_cast<Bool_t<VectorType>>(vec_);
-    const VectorType guess = std::bit_cast<VectorType>(0x5f3759dfu - (bits >> 1));
+    const auto bits = helpers::bit_cast<Bool_t<VectorType>>(vec_);
+    const VectorType guess = helpers::bit_cast<VectorType>(0x5f3759dfu - (bits >> 1));
     return guess * (1.5f - 0.5f * vec_ * guess * guess);
 #else
     return simd::reciprocal_sqrt_estimate(vec_);
@@ -1118,7 +1119,7 @@ class Vector {
     return mve::load1(ptr, active.native());
 #else
     argon_type destination{scalar_type{0}};
-    utility::constexpr_for<0, lanes, 1>([&]<int i>() {  //<
+    utility::constexpr_for<0, lanes, 1>([&]<int i>() ARGON_LAMBDA_INLINE {  //<
       if (active.Active(i)) {
         destination = destination.template LoadToLane<i>(ptr + i);
       }
@@ -1243,7 +1244,7 @@ class Vector {
     static_assert(Stride > 1 && Stride < 5, "De-interleaving Loads can only be performed with a stride of 2, 3, or 4");
 #ifdef ARGON_PLATFORM_MVE
     auto out = multi;
-    utility::constexpr_for<0, Stride, 1>([&]<int i>() {  //<
+    utility::constexpr_for<0, Stride, 1>([&]<int i>() ARGON_LAMBDA_INLINE {  //<
       out.val[i][LaneIndex] = ptr[i];
     });
     return argon::to_array(out.val);
@@ -1294,7 +1295,7 @@ class Vector {
       helpers::ArgonFor_t<simd::make_unsigned_t<Bool_t<VectorType>>> offset_vector) {
     static_assert(stride > 1 && stride < 5, "De-interleaving Loads can only be performed with a stride of 2, 3, or 4");
     std::array<argon_type, stride> multi{};
-    utility::constexpr_for<0, lanes, 1>([&]<int i>() {  //<
+    utility::constexpr_for<0, lanes, 1>([&]<int i>() ARGON_LAMBDA_INLINE {  //<
       auto lane_val = simd::get_lane<i>(offset_vector);
       multi = LoadToLaneInterleaved<i, stride>(multi, base_ptr + (lane_val * stride));
     });
@@ -1313,8 +1314,8 @@ class Vector {
     static_assert(n > 1 && n < 5, "LoadMulti can only be performed with a size of 2, 3, or 4");
 #ifdef ARGON_PLATFORM_MVE
     std::array<argon_type, n> multi{};
-    utility::constexpr_for<0, n, 1>([&]<int i>() {  //<
-      multi[i] = Load(ptr);
+    utility::constexpr_for<0, n, 1>([&]<int i>() ARGON_LAMBDA_INLINE {  //<
+      multi.data()[i] = Load(ptr);
       ptr += lanes;
     });
     return multi;
@@ -1363,7 +1364,7 @@ class Vector {
 #ifdef ARGON_PLATFORM_MVE
     mve::store1(ptr, vec_, active.native());
 #else
-    utility::constexpr_for<0, lanes, 1>([&]<int i>() {  //<
+    utility::constexpr_for<0, lanes, 1>([&]<int i>() ARGON_LAMBDA_INLINE {  //<
       if (active.Active(i)) {
         ptr[i] = simd::get_lane<i>(vec_);
       }
@@ -1499,9 +1500,9 @@ class Vector {
   ace ArgType BitwiseSelect(ArgType true_value, ArgType false_value) const {
 #ifdef ARGON_PLATFORM_MVE
     // MVE has no vbsl; blend the bits of the operands through the mask's type.
-    const auto t = std::bit_cast<VectorType>(true_value.vec());
-    const auto f = std::bit_cast<VectorType>(false_value.vec());
-    return ArgType{std::bit_cast<typename ArgType::vector_type>((vec_ & t) | (f & ~vec_))};
+    const auto t = helpers::bit_cast<VectorType>(true_value.vec());
+    const auto f = helpers::bit_cast<VectorType>(false_value.vec());
+    return ArgType{helpers::bit_cast<typename ArgType::vector_type>((vec_ & t) | (f & ~vec_))};
 #else
     return ArgType{simd::bitwise_select(vec_, true_value, false_value)};
 #endif
@@ -1696,7 +1697,7 @@ class Vector {
   ace argon_type CountActiveBits() const {
 #ifdef ARGON_PLATFORM_MVE
     auto new_vec = vec_;
-    utility::constexpr_for<0, lanes, 1>([&]<int i>() {  //<
+    utility::constexpr_for<0, lanes, 1>([&]<int i>() ARGON_LAMBDA_INLINE {  //<
       new_vec[i] = std::popcount(vec_[i]);
     });
     return new_vec;
@@ -1770,7 +1771,7 @@ class Vector {
     requires std::convertible_to<FuncType, std::function<scalar_type(scalar_type)>>
   ace argon_type map(FuncType body) const {
     VectorType out;
-    utility::constexpr_for<0, lanes, 1>([&]<int i>() {  //<
+    utility::constexpr_for<0, lanes, 1>([&]<int i>() ARGON_LAMBDA_INLINE {  //<
       out[i] = body(vec_[i]);
     });
     return out;
@@ -1780,7 +1781,7 @@ class Vector {
     requires std::convertible_to<FuncType, std::function<scalar_type(scalar_type, int)>>
   ace argon_type map_with_index(FuncType body) const {
     VectorType out;
-    utility::constexpr_for<0, lanes, 1>([&]<int i>() {  //<
+    utility::constexpr_for<0, lanes, 1>([&]<int i>() ARGON_LAMBDA_INLINE {  //<
       out[i] = body(vec_[i], i);
     });
     return out;
@@ -1790,7 +1791,7 @@ class Vector {
     requires std::convertible_to<FuncType, std::function<scalar_type(scalar_type, scalar_type)>>
   ace argon_type map2(argon_type other, FuncType body) const {
     VectorType out;
-    utility::constexpr_for<0, lanes, 1>([&]<int i>() {  //<
+    utility::constexpr_for<0, lanes, 1>([&]<int i>() ARGON_LAMBDA_INLINE {  //<
       out[i] = body(vec_[i], other.vec_[i]);
     });
     return out;
@@ -1800,7 +1801,7 @@ class Vector {
     requires std::convertible_to<FuncType, std::function<void(scalar_type&)>>
   ace argon_type each_lane(FuncType body) {
     VectorType out = vec_;
-    utility::constexpr_for<0, lanes, 1>([&]<int i>() {  //<
+    utility::constexpr_for<0, lanes, 1>([&]<int i>() ARGON_LAMBDA_INLINE {  //<
       // A vector subscript (out[i]) is not an lvalue a non-const reference can bind to under
       // Clang (GCC accepts it as an extension). Round-trip through a scalar so the callback's
       // scalar_type& binds to a real object, then write the mutated value back.
@@ -1815,7 +1816,7 @@ class Vector {
     requires std::convertible_to<FuncType, std::function<void(scalar_type&, int)>>
   ace argon_type each_lane_with_index(FuncType body) {
     VectorType out = vec_;
-    utility::constexpr_for<0, lanes, 1>([&]<int i>() {  //<
+    utility::constexpr_for<0, lanes, 1>([&]<int i>() ARGON_LAMBDA_INLINE {  //<
       // See each_lane: a non-const reference cannot bind to a vector subscript under Clang.
       scalar_type lane = out[i];
       body(lane, i);
@@ -1827,7 +1828,7 @@ class Vector {
   template <typename FuncType>
     requires std::convertible_to<FuncType, std::function<void()>>
   ace void if_lane(FuncType true_branch) {
-    utility::constexpr_for<0, lanes, 1>([&]<int i>() {  //<
+    utility::constexpr_for<0, lanes, 1>([&]<int i>() ARGON_LAMBDA_INLINE {  //<
       if (vec_[i] != 0) {
         true_branch();
       }
@@ -1837,7 +1838,7 @@ class Vector {
   template <typename FuncType>
     requires std::convertible_to<FuncType, std::function<void()>>
   ace void if_else_lane(FuncType true_branch, FuncType false_branch) {
-    utility::constexpr_for<0, lanes, 1>([&]<int i>() {  //<
+    utility::constexpr_for<0, lanes, 1>([&]<int i>() ARGON_LAMBDA_INLINE {  //<
       if (vec_[i] != 0) {
         true_branch();
       } else {
@@ -1849,7 +1850,7 @@ class Vector {
   template <typename FuncType>
     requires std::convertible_to<FuncType, std::function<void(int)>>
   ace void if_lane_with_index(FuncType true_branch) {
-    utility::constexpr_for<0, lanes, 1>([&]<int i>() {  //<
+    utility::constexpr_for<0, lanes, 1>([&]<int i>() ARGON_LAMBDA_INLINE {  //<
       if (vec_[i] != 0) {
         true_branch(i);
       }
@@ -1860,7 +1861,7 @@ class Vector {
     requires std::convertible_to<FuncType1, std::function<void(int)>> &&
              std::convertible_to<FuncType2, std::function<void(int)>>
   ace void if_else_lane_with_index(FuncType1 true_branch, FuncType2 false_branch) {
-    utility::constexpr_for<0, lanes, 1>([&]<int i>() {  //<
+    utility::constexpr_for<0, lanes, 1>([&]<int i>() ARGON_LAMBDA_INLINE {  //<
       if (vec_[i] != 0) {
         true_branch(i);
       } else {
@@ -1926,7 +1927,7 @@ class Vector {
     }
 #else
     argon_type destination{scalar_type{0}};             // inactive lanes stay zero
-    utility::constexpr_for<0, lanes, 1>([&]<int i>() {  //<
+    utility::constexpr_for<0, lanes, 1>([&]<int i>() ARGON_LAMBDA_INLINE {  //<
       if ((active.Active(i) && ...)) {
         const auto offset = simd::get_lane<i>(offsets.vec());
         destination = destination.template LoadToLane<i>(LaneAddress<byte_offsets>(base, offset));
@@ -1964,7 +1965,7 @@ class Vector {
       }
     }
 #else
-    utility::constexpr_for<0, lanes, 1>([&]<int i>() {  //<
+    utility::constexpr_for<0, lanes, 1>([&]<int i>() ARGON_LAMBDA_INLINE {  //<
       if ((active.Active(i) && ...)) {
         *LaneAddress<byte_offsets>(base, simd::get_lane<i>(offsets.vec())) = simd::get_lane<i>(vec_);
       }

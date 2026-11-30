@@ -8,6 +8,7 @@
 #include "arm_simd/helpers/scalar.hpp"
 #include "features.h"
 #include "helpers/argon_for.hpp"
+#include "helpers/bit_cast.hpp"
 #include "helpers/bool.hpp"
 #include "helpers/mve_compare.hpp"
 
@@ -61,7 +62,7 @@ class Predicate {
   template <typename OtherVectorType>
     requires(!std::is_same_v<OtherVectorType, VectorType> && Predicate<OtherVectorType>::lanes == lanes &&
              sizeof(OtherVectorType) == sizeof(VectorType))
-  ace Predicate(Predicate<OtherVectorType> other) : p_{std::bit_cast<storage_type>(other.native())} {}
+  ace Predicate(Predicate<OtherVectorType> other) : p_{helpers::bit_cast<storage_type>(other.native())} {}
 
   /// @brief A predicate with every lane active.
   ace static Predicate True() {
@@ -188,9 +189,9 @@ class Predicate {
     requires(ArgType::lanes == lanes && sizeof(typename ArgType::vector_type) == sizeof(VectorType))
   ace ArgType Select(ArgType true_value, ArgType false_value) const {
 #ifdef ARGON_PLATFORM_MVE
-    const auto t = std::bit_cast<mask_type>(true_value.vec());
-    const auto f = std::bit_cast<mask_type>(false_value.vec());
-    return ArgType{std::bit_cast<typename ArgType::vector_type>(mve::predicate_select(t, f, p_))};
+    const auto t = helpers::bit_cast<mask_type>(true_value.vec());
+    const auto f = helpers::bit_cast<mask_type>(false_value.vec());
+    return ArgType{helpers::bit_cast<typename ArgType::vector_type>(mve::predicate_select(t, f, p_))};
 #else
     return argon_mask_type{p_}.BitwiseSelect(true_value, false_value);
 #endif
@@ -201,8 +202,9 @@ class Predicate {
 #ifdef ARGON_PLATFORM_MVE
     return p_ != 0;
 #else
-    for (uint64_t word : words()) {
-      if (word != 0) return true;
+    auto w = words();
+    for (size_t k = 0; k < kWords; ++k) {
+      if (w.data()[k] != 0) return true;
     }
     return false;
 #endif
@@ -213,8 +215,9 @@ class Predicate {
 #ifdef ARGON_PLATFORM_MVE
     return p_ == 0xFFFF;
 #else
-    for (uint64_t word : words()) {
-      if (word != ~uint64_t{0}) return false;
+    auto w = words();
+    for (size_t k = 0; k < kWords; ++k) {
+      if (w.data()[k] != ~uint64_t{0}) return false;
     }
     return true;
 #endif
@@ -234,8 +237,13 @@ class Predicate {
     }
 #else
     size_t bits = 0;
-    for (uint64_t word : words()) {
-      bits += std::popcount(word);
+    auto w = words();
+    for (size_t k = 0; k < kWords; ++k) {
+#if defined(__GNUC__) || defined(__clang__)
+      bits += static_cast<size_t>(__builtin_popcountll(w.data()[k]));  // std::popcount is not always-inline
+#else
+      bits += std::popcount(w.data()[k]);
+#endif
     }
     return bits / (8 * sizeof(scalar_type));
 #endif
@@ -247,7 +255,8 @@ class Predicate {
 #ifdef ARGON_PLATFORM_MVE
     return (p_ >> (i * sizeof(scalar_type))) & 1;
 #else
-    return std::bit_cast<std::array<mask_scalar, lanes>>(p_)[i] != 0;
+    auto lanes_of = helpers::bit_cast<std::array<mask_scalar, lanes>>(p_);
+    return lanes_of.data()[i] != 0;
 #endif
   }
 
@@ -262,10 +271,11 @@ class Predicate {
 
  private:
 #ifndef ARGON_PLATFORM_MVE
-  /// The mask viewed as 64-bit words, which is how Any/All/Count fold it on NEON.
-  ace std::array<uint64_t, sizeof(mask_type) / 8> words() const {
-    return std::bit_cast<std::array<uint64_t, sizeof(mask_type) / 8>>(p_);
-  }
+  /// The number of 64-bit words in the mask.
+  static constexpr size_t kWords = sizeof(mask_type) / 8;
+  /// The mask viewed as 64-bit words, which is how Any/All/Count fold it on NEON. Its users index it through the
+  /// non-const data(), the one std::array accessor libstdc++ marks always-inline.
+  ace std::array<uint64_t, kWords> words() const { return helpers::bit_cast<std::array<uint64_t, kWords>>(p_); }
 #endif
 
   storage_type p_;
