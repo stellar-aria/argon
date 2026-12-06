@@ -1526,14 +1526,18 @@ class Vector {
   template <typename ArgType>
     requires std::is_unsigned_v<scalar_type>
   ace ArgType BitwiseSelect(ArgType true_value, ArgType false_value) const {
-#ifdef ARGON_PLATFORM_MVE
-    // MVE has no vbsl; blend the bits of the operands through the mask's type.
-    const auto t = helpers::bit_cast<VectorType>(true_value.vec());
-    const auto f = helpers::bit_cast<VectorType>(false_value.vec());
-    return ArgType{helpers::bit_cast<typename ArgType::vector_type>((vec_ & t) | (f & ~vec_))};
-#else
-    return ArgType{simd::bitwise_select(vec_, true_value, false_value)};
+#ifndef ARGON_PLATFORM_MVE
+    if constexpr (!ARGON_USE_COMPILER_EXTENSIONS) {
+      return ArgType{simd::bitwise_select(vec_, true_value, false_value)};
+    } else
 #endif
+    {
+      // The blend as the compiler's own bit operations (MVE has no vbsl; NEON compiles them to vbsl, vbit or vbif): the
+      // optimiser sees through them, folding nested selects and the compares that feed them, which the intrinsic hides.
+      const auto t = helpers::bit_cast<VectorType>(true_value.vec());
+      const auto f = helpers::bit_cast<VectorType>(false_value.vec());
+      return ArgType{helpers::bit_cast<typename ArgType::vector_type>((vec_ & t) | (f & ~vec_))};
+    }
   }
 
   /// @copydoc BitwiseSelect
