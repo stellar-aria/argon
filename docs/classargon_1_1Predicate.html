@@ -433,7 +433,7 @@ template&lt;typename ArgType&gt; </div>
 </div><div class="memdoc">
 
 <p>Choose each lane from <span class="tt">true_value</span> where the predicate is active, and from <span class="tt">false_value</span> otherwise. </p>
-<p>NEON: vbsl. MVE: vpsel. </p><dl class="params"><dt>Parameters</dt><dd>
+<p>NEON: vbsl. MVE: vpsel. With compiler extensions, the vector conditional (<span class="tt">mask ? t : f</span>, a lane active where its mask is nonzero, as FromMask), which the optimiser keeps as a select: a blend written in bit operations is not one to it, and a nested select whose inner arm is zero then folds into AND/BIC/ORR chains that change its unrolling and register choices. </p><dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">true_value</td><td>The lanes to take where the predicate is active. </td></tr>
     <tr><td class="paramname">false_value</td><td>The lanes to take where the predicate is inactive. </td></tr>
