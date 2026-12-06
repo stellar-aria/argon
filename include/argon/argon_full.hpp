@@ -1002,14 +1002,20 @@ class Argon : public argon::Vector<simd::Vec128_t<ScalarType>> {
   /// @tparam U The destination element type.
   template <typename U>
   ace Argon<U> ConvertTo() const {
-#ifndef __ARM_FEATURE_MVE
-    // vcvt semantics (truncate, saturate, NaN -> 0) on every compiler: see helpers/float_fixups.hpp
-    if constexpr (std::is_same_v<ScalarType, float> && std::is_same_v<U, int32_t>) {
-      return argon::helpers::convert_to_int32(this->vec_);
-    } else if constexpr (std::is_same_v<ScalarType, float> && std::is_same_v<U, uint32_t>) {
-      return argon::helpers::convert_to_uint32(this->vec_);
-    }
-#endif
+    // TODO(saturating conversions): a plain vcvt for now, so the optimiser can fold and share conversions (the inline
+    // asm below pinned vcvt's saturation but hid the conversion from it). Restore the guarantee (truncate, saturate,
+    // NaN -> 0) through Clang's saturating vector conversion builtin once it and the ARM backend's NEON lowering of
+    // llvm.fptosi.sat / llvm.fptoui.sat land upstream (llvm-project: handoff-neon-fptoint-sat.md), keeping this
+    // body as the fallback where the builtin is missing. Until then a lane outside U's range, or NaN, converts to
+    // an unspecified value (NEON's vcvt still saturates; an x86 host's does not).
+    // #ifndef __ARM_FEATURE_MVE
+    //   // vcvt semantics (truncate, saturate, NaN -> 0) on every compiler: see helpers/float_fixups.hpp
+    //   if constexpr (std::is_same_v<ScalarType, float> && std::is_same_v<U, int32_t>) {
+    //     return argon::helpers::convert_to_int32(this->vec_);
+    //   } else if constexpr (std::is_same_v<ScalarType, float> && std::is_same_v<U, uint32_t>) {
+    //     return argon::helpers::convert_to_uint32(this->vec_);
+    //   }
+    // #endif
     return simd::convert<typename simd::Vec128<U>::type>(this->vec_);
   }
 

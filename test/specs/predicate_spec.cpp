@@ -117,6 +117,15 @@ auto describe_select = describe("Predicate Select", ${
     expect(r.to_array()).to_equal(expected);
   });
 
+  it("nests float selects with a zero arm, on full and half vectors", _{
+    auto t = Argon<float>{0.1f, 0.5f, 0.95f, -0.f};
+    auto r = (t < Argon<float>{0.2f}).Select(t * 2.f, (t > Argon<float>{0.8f}).Select(t - 1.f, Argon<float>{0.f}));
+    expect(r.to_array()).to_equal(std::array<float, 4>{0.2f, 0.f, 0.95f - 1.f, -0.f});
+    auto h = ArgonHalf<float>{0.1f, 0.95f};
+    auto rh = (h < ArgonHalf<float>{0.2f}).Select(h * 2.f, (h > ArgonHalf<float>{0.8f}).Select(h - 1.f, ArgonHalf<float>{0.f}));
+    expect(rh.to_array()).to_equal(std::array<float, 2>{0.2f, 0.95f - 1.f});
+  });
+
   it("selects through argon::ternary with vectors and scalars", _{
     auto a = Argon<float>{1.0f, 5.0f, -2.0f, 0.5f};
     expect(argon::ternary(a > Argon<float>{0.75f}, a, Argon<float>{0.0f}).to_array())

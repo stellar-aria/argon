@@ -66,11 +66,14 @@ elseif(ARGON_TEST_CPU STREQUAL "SIMDe" OR NOT ARGON_TEST_CPU)
 endif()
 
 include(FetchContent)
+# stellar-aria's fork: upstream master with vabs_f32/vabs_f64/vabsh_f16 clearing the sign bit and vcvtq_u32_f32 /
+# vcvtq_u64_f64 converting their high range on SSE2 (both offered upstream); back to simd-everywhere once they land.
 FetchContent_Declare(
   simde
-  GIT_REPOSITORY https://github.com/simd-everywhere/simde
-  GIT_TAG v0.8.2
-  GIT_SHALLOW TRUE
+  GIT_REPOSITORY https://github.com/stellar-aria/simde
+  GIT_TAG f8768bd93b7c2790937c83c05762ace78cbe4c7d
+  # Headers only: SIMDe's own CMake (which defines a target named simde) stays out of the build.
+  SOURCE_SUBDIR no-cmake
 )
 FetchContent_MakeAvailable(simde)
 

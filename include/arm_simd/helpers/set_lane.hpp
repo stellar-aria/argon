@@ -33,7 +33,11 @@ namespace simd {
 template <typename T>
 nce T set_lane(T vec, const int i, Scalar_t<T> a) {
   constexpr size_t lanes = sizeof(T) / sizeof(Scalar_t<T>);
-  if constexpr (lanes == 1) {
+  if constexpr (ARGON_USE_COMPILER_EXTENSIONS) {
+    // As get_lane: the vector's own subscript rather than a branch per lane.
+    vec[i] = a;
+    return vec;
+  } else if constexpr (lanes == 1) {
     return simd::set_lane<0>(a, vec);
   } else if constexpr (lanes == 2) {
     switch (i) {
