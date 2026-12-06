@@ -375,6 +375,7 @@ class Vector {
 
   /// Bitwise negate the vector and return the result.
   ace argon_type Negate() const {
+    ARGON_STRICT_FLOAT
     if constexpr (ARGON_USE_COMPILER_EXTENSIONS) {
       return -vec_;
     } else if constexpr (std::is_unsigned_v<scalar_type>) {
@@ -386,6 +387,7 @@ class Vector {
 
   /// Add two vectors
   ace argon_type Add(argon_type b) const {
+    ARGON_STRICT_FLOAT
     if constexpr (extension_arithmetic) {
       return vec_ + b.vec_;
     } else {
@@ -408,6 +410,7 @@ class Vector {
 
   /// Subtract two vectors
   ace argon_type Subtract(argon_type b) const {
+    ARGON_STRICT_FLOAT
     if constexpr (extension_arithmetic) {
       return vec_ - b.vec_;
     } else {
@@ -438,6 +441,7 @@ class Vector {
 
   /// Multiply two vectors
   ace argon_type Multiply(argon_type b) const {
+    ARGON_STRICT_FLOAT
     if constexpr (extension_arithmetic) {
       return vec_ * b.vec_;
     } else if constexpr (std::is_integral_v<scalar_type> && sizeof(scalar_type) == 8) {
@@ -454,6 +458,7 @@ class Vector {
 
   /// Multiply a vector by a scalar value
   ace argon_type Multiply(scalar_type b) const {
+    ARGON_STRICT_FLOAT
     if constexpr (extension_arithmetic) {
       return vec_ * b;
     } else {
@@ -476,6 +481,7 @@ class Vector {
   /// @details Equivalent to a + (b * c). Fused (one rounding) for floats on Helium, whose only float
   /// multiply-accumulate is vfma; GCC never contracts the vector-extension form into it.
   ace argon_type MultiplyAdd(argon_type b, argon_type c) const {
+    ARGON_STRICT_FLOAT
 #ifdef ARGON_PLATFORM_MVE
     if constexpr (mve_float) {
       return simd::multiply_add_fused(vec_, b.vec_, c.vec_);
@@ -491,6 +497,7 @@ class Vector {
   /// Multiply a vector by a scalar value and add a third vector
   /// @details Equivalent to a + (b * c). Fused for floats on Helium (vfma).
   ace argon_type MultiplyAdd(argon_type b, scalar_type c) const {
+    ARGON_STRICT_FLOAT
 #ifdef ARGON_PLATFORM_MVE
     if constexpr (mve_float) {
       return simd::multiply_add_fused(vec_, b.vec_, c);
@@ -539,6 +546,7 @@ class Vector {
   /// Multiply two vectors and subtract from a third vector
   /// @details Equivalent to a - (b * c). Fused for floats on Helium (vfms).
   ace argon_type MultiplySubtract(argon_type b, argon_type c) const {
+    ARGON_STRICT_FLOAT
 #ifdef ARGON_PLATFORM_MVE
     if constexpr (mve_float) {
       return simd::multiply_subtract_fused(vec_, b.vec_, c.vec_);
@@ -557,6 +565,7 @@ class Vector {
   /// Multiply a vector by a scalar value and subtract from a third vector
   /// @details Equivalent to a - (b * c). Fused for floats on Helium (vfms).
   ace argon_type MultiplySubtract(argon_type b, scalar_type c) const {
+    ARGON_STRICT_FLOAT
 #ifdef ARGON_PLATFORM_MVE
     if constexpr (mve_float) {
       return simd::multiply_subtract_fused(vec_, b.vec_, simd::duplicate(c));  // MVE has no vfms by a scalar
@@ -675,6 +684,7 @@ class Vector {
   ace argon_type ReciprocalEstimate() const
     requires lane_floating_point<scalar_type> || (std::is_same_v<scalar_type, uint32_t> && !mve_platform)
   {
+    ARGON_STRICT_FLOAT
 #ifdef ARGON_PLATFORM_MVE
     return 1.f / vec_;
 #else
@@ -688,6 +698,7 @@ class Vector {
   ace argon_type ReciprocalSqrtEstimate() const
     requires lane_floating_point<scalar_type> || (std::is_same_v<scalar_type, uint32_t> && !mve_platform)
   {
+    ARGON_STRICT_FLOAT
 #ifdef ARGON_PLATFORM_MVE
     // MVE has no vrsqrte: take the bit-level initial guess, then one Newton-Raphson step, which lands within NEON's
     // estimate precision (~1/256).
@@ -705,6 +716,7 @@ class Vector {
   ace argon_type ReciprocalStep(argon_type b) const
     requires lane_floating_point<scalar_type>
   {
+    ARGON_STRICT_FLOAT
 #ifdef ARGON_PLATFORM_MVE
     return 2.f - vec_ * b.vec_;
 #else
@@ -718,6 +730,7 @@ class Vector {
   ace argon_type ReciprocalSqrtStep(argon_type b) const
     requires lane_floating_point<scalar_type>
   {
+    ARGON_STRICT_FLOAT
 #ifdef ARGON_PLATFORM_MVE
     return (3.f - vec_ * b.vec_) * 0.5f;
 #else
@@ -772,6 +785,7 @@ class Vector {
 #ifdef __aarch64__
   /// Divide two vectors
   ace argon_type Divide(argon_type b) const {
+    ARGON_STRICT_FLOAT
     if constexpr (ARGON_USE_COMPILER_EXTENSIONS) {
       return vec_ / b.vec_;
     } else {
@@ -781,6 +795,7 @@ class Vector {
 #else
   /// Divide two vectors
   ace argon_type Divide(argon_type b) const {
+    ARGON_STRICT_FLOAT
     if constexpr (ARGON_USE_COMPILER_EXTENSIONS) {
       return vec_ / b.vec_;
     } else {
