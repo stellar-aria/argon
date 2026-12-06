@@ -4,5 +4,6 @@ var searchData=
   ['argon_5fhas_5fcrypto_1',['ARGON_HAS_CRYPTO',['../features_8h.html#afb9b5272fcd759016ad82efbd92ec7f7',1,'features.h']]],
   ['argon_5fhas_5ffused_5fmultiply_5fadd_2',['ARGON_HAS_FUSED_MULTIPLY_ADD',['../features_8h.html#a8833fb7da7dfbc24d7560a4bebeaeaf4',1,'features.h']]],
   ['argon_5fhas_5fmaxnm_3',['ARGON_HAS_MAXNM',['../features_8h.html#af7c57a2810b61fe7154fc25d7c49f652',1,'features.h']]],
-  ['argon_5fneon_5ffp16_5fvector_4',['ARGON_NEON_FP16_VECTOR',['../features_8h.html#a73ee56945b3d05c38ace2f386e007373',1,'features.h']]]
+  ['argon_5fneon_5ffp16_5fvector_4',['ARGON_NEON_FP16_VECTOR',['../features_8h.html#a73ee56945b3d05c38ace2f386e007373',1,'features.h']]],
+  ['argon_5fstrict_5ffloat_5',['ARGON_STRICT_FLOAT',['../features_8h.html#a76dbea775271ca2b53d0cb660783670b',1,'features.h']]]
 ];

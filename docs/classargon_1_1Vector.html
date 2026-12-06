@@ -387,6 +387,8 @@ ace <a class="el" href="#af9f6ff460f020118ee8cec9cecced301">argon_bool_type</a>&
 <tr class="memdesc:a66b11498ebe5371b468f10c76091e9f1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compare the lanes of two vectors, returning a predicate active where a is less than b. <br /></td></tr>
 <tr class="memitem:a235f1983552e5049a465dbce9301f0b1" id="r_a235f1983552e5049a465dbce9301f0b1"><td class="memItemLeft">ace <a class="el" href="#a9a415e7e729cc854cae3463e41cc3705">argon_type</a>&#160;</td><td class="memItemRight"><a class="el" href="#a235f1983552e5049a465dbce9301f0b1">ShiftLeft</a> (<a class="el" href="namespaceargon_1_1helpers.html#a78d315330017f0fe0a14cccd2d5b318a">helpers::ArgonFor_t</a>&lt; simd::make_signed_t&lt; <a class="el" href="namespaceargon.html#aa5953ab7e525816eb653ffb344f07b36">Bool_t</a>&lt; VectorType &gt; &gt; &gt; b) const</td></tr>
 <tr class="memdesc:a235f1983552e5049a465dbce9301f0b1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Shift the elemnets of the vector to the left by a specified number of bits.  <br /></td></tr>
+<tr class="memitem:a51ad8dce96ab8b9de6e8d24282ea41a3" id="r_a51ad8dce96ab8b9de6e8d24282ea41a3"><td class="memItemLeft">ace <a class="el" href="#a9a415e7e729cc854cae3463e41cc3705">argon_type</a>&#160;</td><td class="memItemRight"><a class="el" href="#a51ad8dce96ab8b9de6e8d24282ea41a3">ShiftRight</a> (<a class="el" href="namespaceargon_1_1helpers.html#a78d315330017f0fe0a14cccd2d5b318a">helpers::ArgonFor_t</a>&lt; simd::make_signed_t&lt; <a class="el" href="namespaceargon.html#aa5953ab7e525816eb653ffb344f07b36">Bool_t</a>&lt; VectorType &gt; &gt; &gt; b) const</td></tr>
+<tr class="memdesc:a51ad8dce96ab8b9de6e8d24282ea41a3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Shift each lane right by the same lane of <code class="param">b</code>, each count in [0, bits).  <br /></td></tr>
 <tr class="memitem:a339ac134c3ae1143e6a7244e5bd490ff" id="r_a339ac134c3ae1143e6a7244e5bd490ff"><td class="memItemLeft">ace <a class="el" href="#a9a415e7e729cc854cae3463e41cc3705">argon_type</a>&#160;</td><td class="memItemRight"><a class="el" href="#a339ac134c3ae1143e6a7244e5bd490ff">ShiftLeft</a> (std::make_signed_t&lt; simd::Scalar_t&lt; <a class="el" href="namespaceargon.html#aa5953ab7e525816eb653ffb344f07b36">Bool_t</a>&lt; VectorType &gt; &gt; &gt; n) const</td></tr>
 <tr class="memdesc:a339ac134c3ae1143e6a7244e5bd490ff"><td class="mdescLeft">&#160;</td><td class="mdescRight">Shift the elements of the vector to the left by a specified number of bits.  <br /></td></tr>
 <tr class="memitem:ae9a682f48dfc0965475bd3d9610024e6" id="r_ae9a682f48dfc0965475bd3d9610024e6"><td class="memItemLeft"><a id="ae9a682f48dfc0965475bd3d9610024e6" name="ae9a682f48dfc0965475bd3d9610024e6"></a>
@@ -518,8 +520,8 @@ ace <a class="el" href="#a9a415e7e729cc854cae3463e41cc3705">argon_type</a>&#160;
 <tr class="memdesc:a94643eaec4a28cee8492f9bacba8b6eb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Zip two vectors together, returning two vectors of pairs.  <br /></td></tr>
 <tr class="memitem:a378a84364d98127adb2888a23d260790" id="r_a378a84364d98127adb2888a23d260790"><td class="memItemLeft">std::array&lt; <a class="el" href="#a9a415e7e729cc854cae3463e41cc3705">argon_type</a>, 2 &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a378a84364d98127adb2888a23d260790">UnzipWith</a> (<a class="el" href="#a9a415e7e729cc854cae3463e41cc3705">argon_type</a> b)</td></tr>
 <tr class="memdesc:a378a84364d98127adb2888a23d260790"><td class="mdescLeft">&#160;</td><td class="mdescRight">Unzip two vectors, returning two vectors of pairs.  <br /></td></tr>
-<tr class="memitem:a0ea12f326a728a3264306ac6266f4344" id="r_a0ea12f326a728a3264306ac6266f4344"><td class="memItemLeft">std::array&lt; <a class="el" href="#a9a415e7e729cc854cae3463e41cc3705">argon_type</a>, 2 &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a0ea12f326a728a3264306ac6266f4344">TransposeWith</a> (<a class="el" href="#a9a415e7e729cc854cae3463e41cc3705">argon_type</a> b) const</td></tr>
-<tr class="memdesc:a0ea12f326a728a3264306ac6266f4344"><td class="mdescLeft">&#160;</td><td class="mdescRight">Perform a 2x2 matrix transpose on two vectors, returning two vectors of pairs.  <br /></td></tr>
+<tr class="memitem:a04dcc4a2741ef243a7966326bfc45210" id="r_a04dcc4a2741ef243a7966326bfc45210"><td class="memItemLeft">ace std::array&lt; <a class="el" href="#a9a415e7e729cc854cae3463e41cc3705">argon_type</a>, 2 &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a04dcc4a2741ef243a7966326bfc45210">TransposeWith</a> (<a class="el" href="#a9a415e7e729cc854cae3463e41cc3705">argon_type</a> b) const</td></tr>
+<tr class="memdesc:a04dcc4a2741ef243a7966326bfc45210"><td class="mdescLeft">&#160;</td><td class="mdescRight">Perform a 2x2 matrix transpose on two vectors, returning two vectors of pairs.  <br /></td></tr>
 <tr class="memitem:a5e0b2c4bc32dedd8942425a134e8c615" id="r_a5e0b2c4bc32dedd8942425a134e8c615"><td class="memTemplParams" colspan="2"><a id="a5e0b2c4bc32dedd8942425a134e8c615" name="a5e0b2c4bc32dedd8942425a134e8c615"></a>
 template&lt;typename FuncType&gt; </td></tr>
 <tr class="memitem:a5e0b2c4bc32dedd8942425a134e8c615 template"><td class="memItemLeft">ace <a class="el" href="#a9a415e7e729cc854cae3463e41cc3705">argon_type</a>&#160;</td><td class="memItemRight"><b>map</b> (FuncType body) const</td></tr>
@@ -3779,7 +3781,7 @@ template&lt;int n&gt; </div>
 </div>
 </div>
 <a id="a67afa3ff14121529d8ae26ff64ad646b" name="a67afa3ff14121529d8ae26ff64ad646b"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a67afa3ff14121529d8ae26ff64ad646b">&#9670;&#160;</a></span>ShiftRight()</h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a67afa3ff14121529d8ae26ff64ad646b">&#9670;&#160;</a></span>ShiftRight() <span class="overload">[1/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -3805,6 +3807,36 @@ template&lt;typename VectorType&gt; </div>
 
 <p>Shift the elements of the vector to the right by a specified number of bits. </p>
 <p>Arithmetic for signed lanes, logical for unsigned ones, as a &gt;&gt; i. Without the compiler's vector extensions (MSVC) it is vshl by -i: NEON's shift-by-immediate needs a constant. </p>
+
+</div>
+</div>
+<a id="a51ad8dce96ab8b9de6e8d24282ea41a3" name="a51ad8dce96ab8b9de6e8d24282ea41a3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a51ad8dce96ab8b9de6e8d24282ea41a3">&#9670;&#160;</a></span>ShiftRight() <span class="overload">[2/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename VectorType&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">ace <a class="el" href="#a9a415e7e729cc854cae3463e41cc3705">argon_type</a> <a class="el" href="classargon_1_1Vector.html">argon::Vector</a>&lt; VectorType &gt;::ShiftRight </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="namespaceargon_1_1helpers.html#a78d315330017f0fe0a14cccd2d5b318a">helpers::ArgonFor_t</a>&lt; simd::make_signed_t&lt; <a class="el" href="namespaceargon.html#aa5953ab7e525816eb653ffb344f07b36">Bool_t</a>&lt; VectorType &gt; &gt; &gt;</td>          <td class="paramname"><span class="paramname"><em>b</em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Shift each lane right by the same lane of <code class="param">b</code>, each count in [0, bits). </p>
+<p>Equivalent to a &gt;&gt; b: arithmetic for signed lanes, logical for unsigned ones. NEON: vshl by the negated counts. </p>
 
 </div>
 </div>
@@ -4320,8 +4352,8 @@ template&lt;typename VectorType&gt; </div>
 
 </div>
 </div>
-<a id="a0ea12f326a728a3264306ac6266f4344" name="a0ea12f326a728a3264306ac6266f4344"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a0ea12f326a728a3264306ac6266f4344">&#9670;&#160;</a></span>TransposeWith()</h2>
+<a id="a04dcc4a2741ef243a7966326bfc45210" name="a04dcc4a2741ef243a7966326bfc45210"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a04dcc4a2741ef243a7966326bfc45210">&#9670;&#160;</a></span>TransposeWith()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -4332,7 +4364,7 @@ template&lt;typename VectorType&gt; </div>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">std::array&lt; <a class="el" href="#a9a415e7e729cc854cae3463e41cc3705">argon_type</a>, 2 &gt; <a class="el" href="classargon_1_1Vector.html">argon::Vector</a>&lt; VectorType &gt;::TransposeWith </td>
+          <td class="memname">ace std::array&lt; <a class="el" href="#a9a415e7e729cc854cae3463e41cc3705">argon_type</a>, 2 &gt; <a class="el" href="classargon_1_1Vector.html">argon::Vector</a>&lt; VectorType &gt;::TransposeWith </td>
           <td>(</td>
           <td class="paramtype"><a class="el" href="#a9a415e7e729cc854cae3463e41cc3705">argon_type</a></td>          <td class="paramname"><span class="paramname"><em>b</em></span></td><td>)</td>
           <td> const</td>

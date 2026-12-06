@@ -305,6 +305,8 @@ Macros</h2></td></tr>
 #define&#160;</td><td class="memItemRight"><b>ARGON_USE_COMPILER_EXTENSIONS</b>&#160;&#160;&#160;1</td></tr>
 <tr class="memitem:afcd6a7fb7ee51b796ad46864696fee08" id="r_afcd6a7fb7ee51b796ad46864696fee08"><td class="memItemLeft">#define&#160;</td><td class="memItemRight"><a class="el" href="#afcd6a7fb7ee51b796ad46864696fee08">ARGON_GCC_AARCH32_FLOAT</a>&#160;&#160;&#160;false</td></tr>
 <tr class="memdesc:afcd6a7fb7ee51b796ad46864696fee08"><td class="mdescLeft">&#160;</td><td class="mdescRight">True where GCC compiles AArch32 NEON code without -ffast-math: it then scalarises generic vector-extension float arithmetic, comparisons and ?  <br /></td></tr>
+<tr class="memitem:a76dbea775271ca2b53d0cb660783670b" id="r_a76dbea775271ca2b53d0cb660783670b"><td class="memItemLeft">#define&#160;</td><td class="memItemRight"><a class="el" href="#a76dbea775271ca2b53d0cb660783670b">ARGON_STRICT_FLOAT</a></td></tr>
+<tr class="memdesc:a76dbea775271ca2b53d0cb660783670b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Opens each body that does float arithmetic with vector operators: Clang fixes a float operation's semantics in the function body that contains it, and inlining keeps them, so with this an includer's fast-math flags (-funsafe-math-optimizations, -ffast-math) cannot fuse, reorder or take a reciprocal of <a class="el" href="classArgon.html">Argon</a>'s float arithmetic: a lane rounds as the same expression written in scalar code with IEEE semantics.  <br /></td></tr>
 <tr class="memitem:afb9b5272fcd759016ad82efbd92ec7f7" id="r_afb9b5272fcd759016ad82efbd92ec7f7"><td class="memItemLeft">#define&#160;</td><td class="memItemRight"><a class="el" href="#afb9b5272fcd759016ad82efbd92ec7f7">ARGON_HAS_CRYPTO</a>&#160;&#160;&#160;false</td></tr>
 <tr class="memdesc:afb9b5272fcd759016ad82efbd92ec7f7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set to 1 when the AES and PMULL crypto intrinsics are available.  <br /></td></tr>
 </table><table class="memberdecls">
@@ -371,6 +373,23 @@ constexpr Platform&#160;</td><td class="memItemRight"><b>argon::platform</b> = P
 
 <p>True where float lanes have a fused multiply-add (one rounding): VFPv4 and Armv8 NEON, Helium with floating point, and SIMDe on a host with FMA. </p>
 <p>Armv7 VFPv3 (Cortex-A9) has none. Argon::MultiplyAddFused exists exactly here. </p>
+
+</div>
+</div>
+<a id="a76dbea775271ca2b53d0cb660783670b" name="a76dbea775271ca2b53d0cb660783670b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a76dbea775271ca2b53d0cb660783670b">&#9670;&#160;</a></span>ARGON_STRICT_FLOAT</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define ARGON_STRICT_FLOAT</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Opens each body that does float arithmetic with vector operators: Clang fixes a float operation's semantics in the function body that contains it, and inlining keeps them, so with this an includer's fast-math flags (-funsafe-math-optimizations, -ffast-math) cannot fuse, reorder or take a reciprocal of <a class="el" href="classArgon.html">Argon</a>'s float arithmetic: a lane rounds as the same expression written in scalar code with IEEE semantics. </p>
+<p>Fusing is explicit (MultiplyAddFused). Only Clang has the pragma, and only the operator paths (ARGON_USE_COMPILER_EXTENSIONS) are <a class="el" href="classArgon.html">Argon</a>'s own bodies; an intrinsic path compiles in arm_neon.h's. </p>
 
 </div>
 </div>

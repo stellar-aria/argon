@@ -20,7 +20,7 @@ var searchData=
   ['shiftleftroundsaturate_17',['ShiftLeftRoundSaturate',['../classargon_1_1Vector.html#a6b1b3b5a833aa62ee6f3b6ffb46e78d0',1,'argon::Vector']]],
   ['shiftleftsaturate_18',['ShiftLeftSaturate',['../classargon_1_1Vector.html#aa8e6c9025b5476bcfd160716ffdf3c40',1,'argon::Vector::ShiftLeftSaturate(helpers::ArgonFor_t&lt; simd::make_signed_t&lt; Bool_t&lt; VectorType &gt; &gt; &gt; b) const'],['../classargon_1_1Vector.html#aad381cc8d7c155e3bee7e5dfbde36527',1,'argon::Vector::ShiftLeftSaturate() const']]],
   ['shiftleftwithcarry_19',['ShiftLeftWithCarry',['../classArgon.html#a237892c3882cbe50215b6c42381d96bc',1,'Argon']]],
-  ['shiftright_20',['ShiftRight',['../classargon_1_1Vector.html#a67afa3ff14121529d8ae26ff64ad646b',1,'argon::Vector::ShiftRight(const int i) const'],['../classargon_1_1Vector.html#a6f68e1c699bfaf2c2ee4f41ee8f9f0c0',1,'argon::Vector::ShiftRight() const']]],
+  ['shiftright_20',['ShiftRight',['../classargon_1_1Vector.html#a67afa3ff14121529d8ae26ff64ad646b',1,'argon::Vector::ShiftRight(const int i) const'],['../classargon_1_1Vector.html#a51ad8dce96ab8b9de6e8d24282ea41a3',1,'argon::Vector::ShiftRight(helpers::ArgonFor_t&lt; simd::make_signed_t&lt; Bool_t&lt; VectorType &gt; &gt; &gt; b) const'],['../classargon_1_1Vector.html#a6f68e1c699bfaf2c2ee4f41ee8f9f0c0',1,'argon::Vector::ShiftRight() const']]],
   ['shiftrightaccumulate_21',['ShiftRightAccumulate',['../classargon_1_1Vector.html#adfd871a0354f515c2b91780d1a2aeb8b',1,'argon::Vector']]],
   ['shiftrightaccumulateround_22',['ShiftRightAccumulateRound',['../classargon_1_1Vector.html#a9c94ab7b62bf793e04388108b643bba7',1,'argon::Vector']]],
   ['shiftrightinsert_23',['ShiftRightInsert',['../classargon_1_1Vector.html#aedcff0fce3d0e2568fddb6f0ba115768',1,'argon::Vector']]],

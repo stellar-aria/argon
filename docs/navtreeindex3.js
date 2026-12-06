@@ -1,5 +1,8 @@
 var NAVTREEINDEX3 =
 {
+"lane__helpers_8hpp_source.html":[10,0,0,1,0,3],
+"lane__scalar_8hpp.html":[10,0,0,0,0,4],
+"lane__scalar_8hpp_source.html":[10,0,0,0,0,4],
 "load__interleaved_8hpp_source.html":[10,0,0,0,1,4],
 "load__store_8hpp_source.html":[10,0,0,0,1,5],
 "make__signed_8hpp_source.html":[10,0,0,1,0,5],

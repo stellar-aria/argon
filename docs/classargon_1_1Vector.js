@@ -134,6 +134,7 @@ var classargon_1_1Vector =
     [ "ShiftLeftSaturate", "classargon_1_1Vector.html#aa8e6c9025b5476bcfd160716ffdf3c40", null ],
     [ "ShiftRight", "classargon_1_1Vector.html#a6f68e1c699bfaf2c2ee4f41ee8f9f0c0", null ],
     [ "ShiftRight", "classargon_1_1Vector.html#a67afa3ff14121529d8ae26ff64ad646b", null ],
+    [ "ShiftRight", "classargon_1_1Vector.html#a51ad8dce96ab8b9de6e8d24282ea41a3", null ],
     [ "ShiftRightAccumulate", "classargon_1_1Vector.html#adfd871a0354f515c2b91780d1a2aeb8b", null ],
     [ "ShiftRightAccumulateRound", "classargon_1_1Vector.html#a9c94ab7b62bf793e04388108b643bba7", null ],
     [ "ShiftRightInsert", "classargon_1_1Vector.html#aedcff0fce3d0e2568fddb6f0ba115768", null ],
@@ -152,7 +153,7 @@ var classargon_1_1Vector =
     [ "SubtractSaturate", "classargon_1_1Vector.html#ab67f82f7ac8a10fd748715bf3a99e582", null ],
     [ "TestNonzero", "classargon_1_1Vector.html#ab4ec5353590c1506fa2a972996fe206c", null ],
     [ "to_array", "classargon_1_1Vector.html#acad81c4e41ec827ffc64a34761b0c41f", null ],
-    [ "TransposeWith", "classargon_1_1Vector.html#a0ea12f326a728a3264306ac6266f4344", null ],
+    [ "TransposeWith", "classargon_1_1Vector.html#a04dcc4a2741ef243a7966326bfc45210", null ],
     [ "UnzipWith", "classargon_1_1Vector.html#a378a84364d98127adb2888a23d260790", null ],
     [ "vec", "classargon_1_1Vector.html#a1a31c64f4d5a2c75097ea19bf381f8ea", null ],
     [ "ZipWith", "classargon_1_1Vector.html#a94643eaec4a28cee8492f9bacba8b6eb", null ]
