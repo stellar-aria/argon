@@ -1382,7 +1382,17 @@ class Vector {
 
   /// @brief Store the vector to a pointer
   /// @param ptr The pointer to store to
-  ace void StoreTo(scalar_type* ptr) const { simd::store1(ptr, vec_); }
+  ace void StoreTo(scalar_type* ptr) const {
+    if constexpr (ARGON_USE_COMPILER_EXTENSIONS && !mve_platform) {
+      // A plain store, as AArch64 Clang emits for vst1: LLVM's ARM InstCombine folds llvm.arm.neon.vld1 to a load but
+      // leaves llvm.arm.neon.vst1 an opaque call (llvm-project: handoff-neon-vst1-store.md), so no pass can forward,
+      // eliminate or if-convert the intrinsic, and Thumb predicates a VFP vstr where it must branch round a NEON vst1.
+      // The backend picks vst1, vstr or vstm for the plain store.
+      __builtin_memcpy(ptr, &vec_, sizeof(vec_));
+    } else {
+      simd::store1(ptr, vec_);
+    }
+  }
 
   /// @brief Store the active lanes of the vector to a pointer; memory for inactive lanes is not written.
   /// @details MVE: vst1q_p. NEON: stores the active lanes one by one.
