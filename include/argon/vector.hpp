@@ -991,9 +991,22 @@ class Vector {
     requires std::is_integral_v<scalar_type>
   {
     if constexpr (ARGON_USE_COMPILER_EXTENSIONS) {
-      return vec_ << b.vec_;
+      return vec_ << b.vec();
     } else {
-      return simd::shift_left(vec_, b.vec_);
+      return simd::shift_left(vec_, b.vec());
+    }
+  }
+
+  /// Shift each lane right by the same lane of @p b, each count in [0, bits).
+  /// @details Equivalent to a >> b: arithmetic for signed lanes, logical for unsigned ones. NEON: vshl by the negated
+  /// counts.
+  ace argon_type ShiftRight(helpers::ArgonFor_t<simd::make_signed_t<Bool_t<VectorType>>> b) const
+    requires std::is_integral_v<scalar_type>
+  {
+    if constexpr (ARGON_USE_COMPILER_EXTENSIONS) {
+      return vec_ >> b.vec();
+    } else {
+      return simd::shift_left(vec_, b.Negate().vec());
     }
   }
 
@@ -1770,7 +1783,7 @@ class Vector {
   //                                    {b0, b1, b2, b3}}
   ///                    the result is {{a0, b0, a2, b2},
   //                                    {a1, b1, a3, b3}}
-  std::array<argon_type, 2> TransposeWith(argon_type b) const {
+  ace std::array<argon_type, 2> TransposeWith(argon_type b) const {
 #ifdef ARGON_PLATFORM_MVE
     return {ShuffleConcat<[](size_t i) { return i % 2 ? lanes + i - 1 : i; }>(vec_, b.vec_),
             ShuffleConcat<[](size_t i) { return i % 2 ? lanes + i : i + 1; }>(vec_, b.vec_)};

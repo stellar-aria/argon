@@ -27,6 +27,28 @@ auto describe_shift_left_round = describe("ShiftLeftRound", ${
   });
 });
 
+// ── ShiftRight by a vector ──────────────────────────────────────────────────
+
+auto describe_shift_right_vector = describe("ShiftRight by a per-lane count", ${
+  it("shifts unsigned lanes logically", _{
+    auto a = Argon<uint32_t>{0x80000000u, 0xF0u, 0xFFFFu, 1u};
+    auto result = a.ShiftRight(Argon<int32_t>{31, 4, 8, 0}).to_array();
+    expect(result).to_equal(std::array<uint32_t, 4>{1u, 0xFu, 0xFFu, 1u});
+  });
+
+  it("shifts signed lanes arithmetically", _{
+    auto a = Argon<int32_t>{-16, 64, -1, 1000};
+    auto result = a.ShiftRight(Argon<int32_t>{2, 3, 5, 0}).to_array();
+    expect(result).to_equal(std::array<int32_t, 4>{-4, 8, -1, 1000});
+  });
+
+  it("shifts half vectors", _{
+    auto a = ArgonHalf<uint32_t>{0x100u, 0xF000u};
+    auto result = a.ShiftRight(ArgonHalf<int32_t>{8, 12}).to_array();
+    expect(result).to_equal(std::array<uint32_t, 2>{1u, 0xFu});
+  });
+});
+
 // ── ShiftLeftRoundSaturate ──────────────────────────────────────────────────
 
 auto describe_shift_left_round_saturate = describe("ShiftLeftRoundSaturate", ${
@@ -191,6 +213,7 @@ CPPSPEC_MAIN(
   describe_shift_left_saturate,
   describe_shift_left_insert,
   describe_shift_right_round,
+  describe_shift_right_vector,
   describe_shift_right_accumulate,
   describe_shift_right_accumulate_round,
   describe_shift_right_insert
