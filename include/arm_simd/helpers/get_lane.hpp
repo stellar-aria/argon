@@ -34,7 +34,11 @@ namespace simd {
 template <typename T>
 nce Scalar_t<T> get_lane(T vec, const int i) {
   constexpr size_t lanes = sizeof(T) / sizeof(Scalar_t<T>);
-  if constexpr (lanes == 1) {
+  if constexpr (ARGON_USE_COMPILER_EXTENSIONS) {
+    // The vector's own subscript: one lane move for a constant index, one indexed access for a run-time one, where the
+    // switch below is a branch per lane (and too big to inline under a low inline threshold).
+    return vec[i];
+  } else if constexpr (lanes == 1) {
     return simd::get_lane<0>(vec);
   } else if constexpr (lanes == 2) {
     switch (i) {
