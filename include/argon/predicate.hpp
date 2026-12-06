@@ -181,7 +181,10 @@ class Predicate {
   ace Predicate operator!() const { return ~*this; }
 
   /// @brief Choose each lane from `true_value` where the predicate is active, and from `false_value` otherwise.
-  /// @details NEON: vbsl. MVE: vpsel.
+  /// @details NEON: vbsl. MVE: vpsel. With compiler extensions, the vector conditional (`mask ? t : f`, a lane
+  /// active where its mask is nonzero, as FromMask), which the optimiser keeps as a select: a blend written in bit
+  /// operations is not one to it, and a nested select whose inner arm is zero then folds into AND/BIC/ORR chains that
+  /// change its unrolling and register choices.
   /// @param true_value The lanes to take where the predicate is active.
   /// @param false_value The lanes to take where the predicate is inactive.
   /// @return A vector of the operands' type.
@@ -193,7 +196,11 @@ class Predicate {
     const auto f = helpers::bit_cast<mask_type>(false_value.vec());
     return ArgType{helpers::bit_cast<typename ArgType::vector_type>(mve::predicate_select(t, f, p_))};
 #else
-    return argon_mask_type{p_}.BitwiseSelect(true_value, false_value);
+    if constexpr (ARGON_USE_COMPILER_EXTENSIONS) {
+      return ArgType{p_ ? true_value.vec() : false_value.vec()};
+    } else {
+      return argon_mask_type{p_}.BitwiseSelect(true_value, false_value);
+    }
 #endif
   }
 
