@@ -111,6 +111,18 @@ constexpr Platform platform = Platform::SIMDe;
 #define ARGON_GCC_AARCH32_FLOAT false
 #endif
 
+/// Opens each body that does float arithmetic with vector operators: Clang fixes a float operation's semantics in the
+/// function body that contains it, and inlining keeps them, so with this an includer's fast-math flags
+/// (-funsafe-math-optimizations, -ffast-math) cannot fuse, reorder or take a reciprocal of Argon's float arithmetic:
+/// a lane rounds as the same expression written in scalar code with IEEE semantics. Fusing is explicit
+/// (MultiplyAddFused). Only Clang has the pragma, and only the operator paths (ARGON_USE_COMPILER_EXTENSIONS) are
+/// Argon's own bodies; an intrinsic path compiles in arm_neon.h's.
+#if defined(__clang__)
+#define ARGON_STRICT_FLOAT _Pragma("clang fp contract(off) reassociate(off) reciprocal(off)")
+#else
+#define ARGON_STRICT_FLOAT
+#endif
+
 /// Set to 1 when the AES and PMULL crypto intrinsics are available.
 /// Requires __ARM_FEATURE_CRYPTO (ARMv8 Cryptographic Extension).
 #ifdef __ARM_FEATURE_CRYPTO

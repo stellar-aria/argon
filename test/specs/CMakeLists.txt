@@ -10,3 +10,6 @@ link_libraries(argon)
 link_libraries(simde)
 
 discover_specs(${CMAKE_CURRENT_SOURCE_DIR} TRUE)
+
+# Argon's float arithmetic must keep IEEE semantics whatever the includer's float flags (ARGON_STRICT_FLOAT).
+set_source_files_properties(strict_float_spec.cpp PROPERTIES COMPILE_OPTIONS "-O2;-funsafe-math-optimizations")
