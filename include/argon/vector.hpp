@@ -1767,6 +1767,21 @@ class Vector {
   ace argon_type Reverse32bit() const { return simd::reverse_32bit(vec_); }
   ace argon_type Reverse16bit() const { return simd::reverse_16bit(vec_); }
 
+  /// @brief The vector as it is, hidden from the optimiser.
+  /// @details The compiler cannot see through it, so operations either side of it are not fused, reassociated or
+  /// folded together: two shuffles stay two (fused, some lower to single-lane moves through the core registers), and
+  /// a float sum is not refolded with the next under fast-math flags. It emits no instruction: on Arm the value stays
+  /// in its NEON register; elsewhere (SIMDe) it passes through memory.
+  ace argon_type Opaque() const {
+    vector_type v = vec_;
+#if defined(__arm__) || defined(__aarch64__)
+    asm("" : "+w"(v));
+#else
+    asm("" : "+m"(v));
+#endif
+    return v;
+  }
+
   /// @brief Zip two vectors together, returning two vectors of pairs
   /// @details Given a pair of vector {a0, a1, a2, a3} and {b0, b1, b2, b3},
   /// the result is {{a0, b0, a1, b1}, {a2, b2, a3, b3}}
