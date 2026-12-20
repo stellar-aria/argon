@@ -83,6 +83,21 @@ int main() {
 }
 ```
 
+### C++ module
+
+With `-DARGON_BUILD_MODULE=ON` (CMake 3.28 or later), the `argon_module` target builds the named module `argon`:
+
+```cpp
+import argon;
+
+Argon<float> half(Argon<float> v) { return v * 0.5f; }
+```
+
+The module exports the `argon::` API, the `neon::` wrappers, `Argon`, `ArgonHalf` and the NEON vector types. It does
+not export the raw intrinsics, which `<arm_neon.h>` and SIMDe declare `static`, or Argon's macros: call the `neon::`
+wrappers instead (`neon::add(a, b)` for `vaddq_s32(a, b)`). The module is compiled with its consumer's target flags, so
+on a host without NEON give `argon_module` SIMDe's include path as for the headers. It covers NEON and SIMDe, not MVE.
+
 ## Key Differences between NEON and MVE
 
 |                               | NEON                          | MVE                             |

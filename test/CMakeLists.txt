@@ -85,6 +85,9 @@ if(NOT CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
 endif()
 
 add_subdirectory(specs)
+if(ARGON_BUILD_MODULE)
+  add_subdirectory(module)
+endif()
 
 # AArch32: every Argon<float> operation must stay on NEON (GCC scalarises float vector extensions there).
 if(ARGON_TEST_CPU STREQUAL "A9" OR ARGON_TEST_CPU STREQUAL "A7")

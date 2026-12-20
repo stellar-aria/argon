@@ -14,6 +14,19 @@ target_sources(argon PUBLIC
   ${sources_GLOB}
 )
 
+# argon_module: the named module `argon` (modules/argon.cppm) for C++ module importers, beside the header-only target.
+# It is compiled, so it takes its NEON backend from the consumer: link it, and on a host without NEON give it SIMDe's
+# include path as for argon.
+option(ARGON_BUILD_MODULE "Build the argon C++ module (argon_module)" OFF)
+if(ARGON_BUILD_MODULE)
+  if(CMAKE_VERSION VERSION_LESS 3.28)
+    message(FATAL_ERROR "ARGON_BUILD_MODULE needs CMake 3.28 or later for C++ module file sets")
+  endif()
+  add_library(argon_module STATIC)
+  target_sources(argon_module PUBLIC FILE_SET CXX_MODULES BASE_DIRS modules FILES modules/argon.cppm)
+  target_link_libraries(argon_module PUBLIC argon)
+endif()
+
 option(ARGON_ENABLE_TESTING "Build Argon tests" OFF)
 
 if(ARGON_ENABLE_TESTING)
