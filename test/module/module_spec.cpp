@@ -31,6 +31,12 @@ auto describe_module = describe("the argon module", ${
     expect(out[0]).to_equal(3.f);
     expect(out[3]).to_equal(3.f);
   });
+  it("broadcasts a half vector's lane through a second module (vdup_lane, two lanes)", _{
+    std::array<float, 2> in{1.f, 2.f};
+    auto out = argon_module_lanes::broadcast_half<1>(ArgonHalf<float>::Load(in.data())).to_array();
+    expect(out[0]).to_equal(2.f);
+    expect(out[1]).to_equal(2.f);
+  });
 });
 
 CPPSPEC_MAIN(describe_module);

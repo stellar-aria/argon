@@ -18,4 +18,9 @@ template <std::size_t L>
 Argon<float> broadcast(Argon<float> a) {
   return Argon<float>{a.GetLane<L>()};
 }
+/// @brief Every lane of the half vector @p a set to its lane @p L (vdup_lane_f32).
+template <std::size_t L>
+ArgonHalf<float> broadcast_half(ArgonHalf<float> a) {
+  return ArgonHalf<float>{a.GetLane<L>()};
+}
 }  // namespace argon_module_lanes

@@ -832,7 +832,7 @@ template <int lane> [[gnu::always_inline]] nce int64x2_t multiply_long_lane(int3
 [[gnu::always_inline]] nce int32x2_t count_leading_sign_bits(int32x2_t a) { return vcls_s32(a); }
 [[gnu::always_inline]] nce int32x2_t count_leading_zero_bits(int32x2_t a) { return vclz_s32(a); }
 [[gnu::always_inline]] nce int32x2_t bitwise_clear(int32x2_t a, int32x2_t b) { return vbic_s32(a, b); }
-template <int lane>[[gnu::always_inline]] nce int32x2_t duplicate_lane(int32x2_t a) { return vdup_lane_s32(a, lane); }
+template <int lane>[[gnu::always_inline]] nce int32x2_t duplicate_lane(int32x2_t a) { return ARGON_SIMDE_DUP_LANE(vdup_lane_s32, vdup_n_s32, vdups_lane_s32, a, lane); }
 template <int lane>[[gnu::always_inline]] nce int32x4_t duplicate_lane_quad(int32x2_t a) { return ARGON_SIMDE_FUNCTION(vdupq_lane_s32)(a, lane); }
 [[gnu::always_inline]] nce int32x4_t combine(int32x2_t low, int32x2_t high) { return vcombine_s32(low, high); }
 template <int lane>[[gnu::always_inline]] nce int32_t get_lane(int32x2_t v) { return vget_lane_s32(v, lane); }
@@ -1064,7 +1064,7 @@ template <int lane> [[gnu::always_inline]] nce uint64x2_t multiply_long_lane(uin
 [[gnu::always_inline]] nce int32x2_t bitwise_select(uint32x2_t a, int32x2_t b, int32x2_t c) { return vbsl_s32(a, b, c); }
 [[gnu::always_inline]] nce uint32x2_t bitwise_clear(uint32x2_t a, uint32x2_t b) { return vbic_u32(a, b); }
 [[gnu::always_inline]] nce uint32x2_t bitwise_select(uint32x2_t a, uint32x2_t b, uint32x2_t c) { return vbsl_u32(a, b, c); }
-template <int lane>[[gnu::always_inline]] nce uint32x2_t duplicate_lane(uint32x2_t a) { return vdup_lane_u32(a, lane); }
+template <int lane>[[gnu::always_inline]] nce uint32x2_t duplicate_lane(uint32x2_t a) { return ARGON_SIMDE_DUP_LANE(vdup_lane_u32, vdup_n_u32, vdups_lane_u32, a, lane); }
 template <int lane>[[gnu::always_inline]] nce uint32x4_t duplicate_lane_quad(uint32x2_t a) { return ARGON_SIMDE_FUNCTION(vdupq_lane_u32)(a, lane); }
 [[gnu::always_inline]] nce uint32x4_t combine(uint32x2_t low, uint32x2_t high) { return vcombine_u32(low, high); }
 template <int lane>[[gnu::always_inline]] nce uint32_t get_lane(uint32x2_t v) { return vget_lane_u32(v, lane); }
@@ -1175,7 +1175,7 @@ template <int lane> [[gnu::always_inline]] nce float32x2_t multiply_subtract_lan
 [[gnu::always_inline]] nce float32x2_t multiply_add(float32x2_t a, float32x2_t b, float32_t c) { return vmla_n_f32(a, b, c); }
 template <int lane> [[gnu::always_inline]] nce float32x2_t multiply_lane(float32x2_t a, float32x2_t v) { return vmul_lane_f32(a, v, lane); }
 [[gnu::always_inline]] nce float32x2_t multiply_subtract(float32x2_t a, float32x2_t b, float32_t c) { return vmls_n_f32(a, b, c); }
-template <int lane>[[gnu::always_inline]] nce float32x2_t duplicate_lane(float32x2_t a) { return vdup_lane_f32(a, lane); }
+template <int lane>[[gnu::always_inline]] nce float32x2_t duplicate_lane(float32x2_t a) { return ARGON_SIMDE_DUP_LANE(vdup_lane_f32, vdup_n_f32, vdups_lane_f32, a, lane); }
 template <int lane>[[gnu::always_inline]] nce float32x4_t duplicate_lane_quad(float32x2_t a) { return ARGON_SIMDE_FUNCTION(vdupq_lane_f32)(a, lane); }
 [[gnu::always_inline]] nce float32x4_t combine(float32x2_t low, float32x2_t high) { return vcombine_f32(low, high); }
 template <int lane>[[gnu::always_inline]] nce float32_t get_lane(float32x2_t v) { return vget_lane_f32(v, lane); }
