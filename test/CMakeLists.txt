@@ -103,6 +103,13 @@ if(ARGON_TEST_CPU STREQUAL "A9" OR ARGON_TEST_CPU STREQUAL "A7")
   add_test(NAME tail_loops_stay_on_neon
     COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/codegen/check_neon_tail.sh ${ARGON_ARM_OBJDUMP} $<TARGET_OBJECTS:argon_neon_tail_codegen>)
 
+  # Multiplying by a lane, of a const vector too, must not read the lane through a core register.
+  add_library(argon_lane_multiply_codegen OBJECT codegen/lane_multiply.cpp)
+  target_link_libraries(argon_lane_multiply_codegen PRIVATE argon)
+  target_compile_options(argon_lane_multiply_codegen PRIVATE -O2)
+  add_test(NAME lane_multiplies_stay_on_neon
+    COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/codegen/check_neon_tail.sh ${ARGON_ARM_OBJDUMP} $<TARGET_OBJECTS:argon_lane_multiply_codegen> lane)
+
   # Across-lane reductions fold on d registers: the halves combined, then pairwise (vpadd, vpmax, vpmin).
   add_library(argon_neon_reduce_codegen OBJECT codegen/neon_reduce.cpp)
   target_link_libraries(argon_neon_reduce_codegen PRIVATE argon)

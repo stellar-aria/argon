@@ -121,7 +121,7 @@
   }
 
 #define make_lane_helper_qword_1arg(lane_func)             \
-  template <is_vector_type T, is_vector_type U>            \
+  template <is_vector_type T, is_quadword U>               \
     requires std::is_same_v<Scalar_t<T>, Scalar_t<U>>      \
   nce T lane_func(T a, U vec, const int lane) {            \
     constexpr int lanes = sizeof(U) / sizeof(Scalar_t<U>); \
@@ -209,7 +209,7 @@
   }
 
 #define make_lane_helper_qword_2arg(lane_func)             \
-  template <is_vector_type T, is_vector_type U>            \
+  template <is_vector_type T, is_quadword U>               \
     requires std::is_same_v<Scalar_t<T>, Scalar_t<U>>      \
   nce T lane_func(T a, T b, U vec, const int lane) {       \
     constexpr int lanes = sizeof(U) / sizeof(Scalar_t<U>); \
