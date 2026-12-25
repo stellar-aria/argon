@@ -450,7 +450,7 @@ class Vector {
   ace argon_type Multiply(argon_type b) const {
     ARGON_STRICT_FLOAT
     if constexpr (extension_arithmetic) {
-      return vec_ * b.vec_;
+      return RoundedProduct(vec_ * b.vec_);
     } else if constexpr (std::is_integral_v<scalar_type> && sizeof(scalar_type) == 8) {
       // NEON has no 64-bit lane multiply: lane by lane.
       auto x = argon_type{vec_}.to_array();
@@ -467,7 +467,7 @@ class Vector {
   ace argon_type Multiply(scalar_type b) const {
     ARGON_STRICT_FLOAT
     if constexpr (extension_arithmetic) {
-      return vec_ * b;
+      return RoundedProduct(vec_ * b);
     } else {
       return simd::multiply(vec_, b);
     }
@@ -501,7 +501,7 @@ class Vector {
     } else
 #endif
         if constexpr (extension_arithmetic) {
-      return vec_ + b.vec_ * c.vec_;
+      return vec_ + RoundedProduct(b.vec_ * c.vec_);
     } else {
       return simd::multiply_add(vec_, b, c);
     }
@@ -518,9 +518,9 @@ class Vector {
 #endif
         if constexpr (extension_arithmetic) {
       if constexpr (is_half_float_v<scalar_type>) {
-        return vec_ + b.vec_ * argon_type{c}.vec_;  // a half scalar promotes to float against the vector
+        return vec_ + RoundedProduct(b.vec_ * argon_type{c}.vec_);  // a half scalar promotes to float against the vector
       } else {
-        return vec_ + b.vec_ * c;
+        return vec_ + RoundedProduct(b.vec_ * c);
       }
     } else {
       return simd::multiply_add(vec_, b, c);
@@ -575,7 +575,7 @@ class Vector {
     }
 #else
     if constexpr (extension_arithmetic) {
-      return vec_ - b.vec_ * c.vec_;
+      return vec_ - RoundedProduct(b.vec_ * c.vec_);
     } else {
       return simd::multiply_subtract(vec_, b, c);
     }
@@ -595,9 +595,9 @@ class Vector {
 #else
     if constexpr (extension_arithmetic) {
       if constexpr (is_half_float_v<scalar_type>) {
-        return vec_ - b.vec_ * argon_type{c}.vec_;  // a half scalar promotes to float against the vector
+        return vec_ - RoundedProduct(b.vec_ * argon_type{c}.vec_);  // a half scalar promotes to float against the vector
       } else {
-        return vec_ - b.vec_ * c;
+        return vec_ - RoundedProduct(b.vec_ * c);
       }
     } else {
       return simd::multiply_subtract(vec_, b, c);
@@ -2000,6 +2000,24 @@ class Vector {
   }
 
  protected:
+  /// @brief The product of a float multiply, rounded before any operation that takes it (ARGON_FENCE_FLOAT_PRODUCTS).
+  /// @details Emits nothing. AArch64 takes an empty asm, as older Clangs' __arithmetic_fence is x86 only; x86 takes the
+  /// fence, as its asm has no register for a 64-bit vector.
+  ace static VectorType RoundedProduct(VectorType product) {
+#if ARGON_FENCE_FLOAT_PRODUCTS
+    if constexpr (lane_floating_point<scalar_type>) {
+      if (!__builtin_is_constant_evaluated()) {
+#ifdef __aarch64__
+        asm("" : "+w"(product));
+#else
+        product = __arithmetic_fence(product);
+#endif
+      }
+    }
+#endif
+    return product;
+  }
+
   /// @brief The address of one gathered / scattered lane: base plus a byte offset, or base indexed by an element
   /// offset.
   template <bool byte_offsets, typename PointerType, typename OffsetType>

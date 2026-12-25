@@ -41,13 +41,17 @@ auto describe_shift_right_vector = describe("ShiftRight by a per-lane count", ${
     auto result = a.ShiftRight(Argon<int32_t>{2, 3, 5, 0}).to_array();
     expect(result).to_equal(std::array<int32_t, 4>{-4, 8, -1, 1000});
   });
+});
 
+#ifndef ARGON_PLATFORM_MVE  // MVE has no 64-bit vectors
+auto describe_shift_right_vector_half = describe("ShiftRight by a per-lane count on ArgonHalf", ${
   it("shifts half vectors", _{
     auto a = ArgonHalf<uint32_t>{0x100u, 0xF000u};
     auto result = a.ShiftRight(ArgonHalf<int32_t>{8, 12}).to_array();
     expect(result).to_equal(std::array<uint32_t, 2>{1u, 0xFu});
   });
 });
+#endif
 
 // ── ShiftLeftRoundSaturate ──────────────────────────────────────────────────
 
@@ -202,7 +206,7 @@ auto describe_shift_right_round_saturate_narrow = describe("ShiftRightRoundSatur
 
 // Preprocessor directives inside a macro invocation are UB, so splice the NEON-only specs in via a macro.
 #ifndef ARGON_PLATFORM_MVE
-#define NEON_ONLY_SPECS , describe_shift_left_long, describe_shift_right_round_narrow, describe_shift_right_saturate_narrow, describe_shift_right_round_saturate_narrow
+#define NEON_ONLY_SPECS , describe_shift_right_vector_half, describe_shift_left_long, describe_shift_right_round_narrow, describe_shift_right_saturate_narrow, describe_shift_right_round_saturate_narrow
 #else
 #define NEON_ONLY_SPECS
 #endif

@@ -123,6 +123,16 @@ constexpr Platform platform = Platform::SIMDe;
 #define ARGON_STRICT_FLOAT
 #endif
 
+/// True where a float product needs a barrier to keep its own rounding. Clang's fast-math flags also let LLVM's code
+/// generator fuse any multiply with the add that takes it, which ARGON_STRICT_FLOAT cannot turn off: it acts on the
+/// IR. Only targets that generate a fused multiply-add from the two need it: AArch64, and x86 with FMA. (LLVM does not
+/// for the vectors of AArch32, where the barrier would cost the unfused vmla.)
+#if defined(__clang__) && (defined(__aarch64__) || defined(__FMA__))
+#define ARGON_FENCE_FLOAT_PRODUCTS true
+#else
+#define ARGON_FENCE_FLOAT_PRODUCTS false
+#endif
+
 /// Set to 1 when the AES and PMULL crypto intrinsics are available.
 /// Requires __ARM_FEATURE_CRYPTO (ARMv8 Cryptographic Extension).
 #ifdef __ARM_FEATURE_CRYPTO
