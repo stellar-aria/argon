@@ -61,10 +61,10 @@ class Vector {
   /// Whether arithmetic may use the compiler's generic vector extensions (see ARGON_GCC_AARCH32_FLOAT).
   static constexpr bool extension_arithmetic =
       ARGON_USE_COMPILER_EXTENSIONS && !(ARGON_GCC_AARCH32_FLOAT && std::is_floating_point_v<scalar_type>);
-  /// Whether Multiply and MultiplyAdd by a ConstLane use the by-lane intrinsics: 16- and 32-bit integers, and float
-  /// where its arithmetic isn't on the vector extensions. NEON has no by-lane multiply for 8- and 64-bit integers, and
-  /// the compiler may fuse the float intrinsic, which MultiplyAdd must not be (see ARGON_STRICT_FLOAT); those take the
-  /// lane as a scalar.
+  /// Whether Multiply, MultiplyAdd and MultiplySubtract by a ConstLane use the by-lane intrinsics: 16- and 32-bit
+  /// integers, and float where its arithmetic isn't on the vector extensions. NEON has no by-lane multiply for 8- and
+  /// 64-bit integers, and the compiler may fuse the float intrinsic, which MultiplyAdd and MultiplySubtract must not be
+  /// (see ARGON_STRICT_FLOAT); those take the lane as a scalar.
   static constexpr bool multiplies_by_lane =
       (std::is_integral_v<scalar_type> && (sizeof(scalar_type) == 2 || sizeof(scalar_type) == 4)) ||
       (std::is_same_v<scalar_type, float> && !extension_arithmetic);
@@ -686,6 +686,26 @@ class Vector {
   /// @details Equivalent to a - (b * c).
   ace argon_type MultiplySubtract(argon_type b, lane_type c) const {
     return simd::multiply_subtract_lane(vec_, b.vec(), c.vec(), c.lane());
+  }
+
+  /// Multiply a vector by a lane value and subtract from a third vector
+  /// @details Equivalent to a - (b * c). The lane's vector may be const, and of either width.
+  template <size_t LaneIndex, typename LaneVector>
+    requires std::is_same_v<simd::Scalar_t<std::remove_cv_t<LaneVector>>, scalar_type>
+  ace argon_type MultiplySubtract(argon_type b, ConstLane<LaneIndex, LaneVector> c) const {
+    if constexpr (multiplies_by_lane) {
+      return simd::multiply_subtract_lane(vec_, b.vec(), c.vec(), c.lane());
+    } else {
+      return MultiplySubtract(b, c.Get());
+    }
+  }
+
+  /// Multiply a vector by a lane value and subtract from a third vector
+  /// @details Equivalent to a - (b * c). The lane's vector may be const, and of either width.
+  template <size_t LaneIndex, typename LaneVector>
+    requires std::is_same_v<simd::Scalar_t<std::remove_cv_t<LaneVector>>, scalar_type>
+  ace argon_type MultiplySubtract(ConstLane<LaneIndex, LaneVector> b, argon_type c) const {
+    return MultiplySubtract(c, b);
   }
 #endif
 

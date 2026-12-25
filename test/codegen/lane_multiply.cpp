@@ -16,6 +16,14 @@ template <typename V, typename LaneVector>
 [[gnu::always_inline]] inline void multiply_add_lane_first(V& out, const V& a, const V& b, LaneVector& lanes) {
   out = a.MultiplyAdd(lanes.template GetLane<1>(), b);
 }
+template <typename V, typename LaneVector>
+[[gnu::always_inline]] inline void multiply_subtract(V& out, const V& a, const V& b, LaneVector& lanes) {
+  out = a.MultiplySubtract(b, lanes.template GetLane<1>());
+}
+template <typename V, typename LaneVector>
+[[gnu::always_inline]] inline void multiply_subtract_lane_first(V& out, const V& a, const V& b, LaneVector& lanes) {
+  out = a.MultiplySubtract(lanes.template GetLane<1>(), b);
+}
 }  // namespace
 
 #define PROBE(name, V)                                                                                               \
@@ -27,6 +35,15 @@ template <typename V, typename LaneVector>
   }                                                                                                                  \
   extern "C" void lane_multiply_add_first_const_##name(V& out, const V& a, const V& b, const V l) {                  \
     multiply_add_lane_first(out, a, b, l);                                                                           \
+  }                                                                                                                  \
+  extern "C" void lane_multiply_subtract_##name(V& out, const V& a, const V& b, V l) {                               \
+    multiply_subtract(out, a, b, l);                                                                                 \
+  }                                                                                                                  \
+  extern "C" void lane_multiply_subtract_const_##name(V& out, const V& a, const V& b, const V l) {                   \
+    multiply_subtract(out, a, b, l);                                                                                 \
+  }                                                                                                                  \
+  extern "C" void lane_multiply_subtract_first_const_##name(V& out, const V& a, const V& b, const V l) {             \
+    multiply_subtract_lane_first(out, a, b, l);                                                                      \
   }
 
 PROBE(f32x4, Argon<float>)
