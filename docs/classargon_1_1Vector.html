@@ -652,6 +652,8 @@ template&lt;bool byte_offsets, typename... PredicateType&gt; </td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pro-static-methods" class="groupheader"><a id="pro-static-methods" name="pro-static-methods"></a>
 Static Protected Member Functions</h2></td></tr>
+<tr class="memitem:a968bb0ca0993586f339981bb857b983c" id="r_a968bb0ca0993586f339981bb857b983c"><td class="memItemLeft">static ace VectorType&#160;</td><td class="memItemRight"><a class="el" href="#a968bb0ca0993586f339981bb857b983c">RoundedProduct</a> (VectorType product)</td></tr>
+<tr class="memdesc:a968bb0ca0993586f339981bb857b983c"><td class="mdescLeft">&#160;</td><td class="mdescRight">The product of a float multiply, rounded before any operation that takes it (ARGON_FENCE_FLOAT_PRODUCTS).  <br /></td></tr>
 <tr class="memitem:a5e7105c1d1dd62c9cbe77552ac032533" id="r_a5e7105c1d1dd62c9cbe77552ac032533"><td class="memTemplParams" colspan="2"><a id="a5e7105c1d1dd62c9cbe77552ac032533" name="a5e7105c1d1dd62c9cbe77552ac032533"></a>
 template&lt;bool byte_offsets, typename PointerType, typename OffsetType&gt; </td></tr>
 <tr class="memitem:a5e7105c1d1dd62c9cbe77552ac032533 template"><td class="memItemLeft">static ace PointerType *&#160;</td><td class="memItemRight"><b>LaneAddress</b> (PointerType *base, OffsetType offset)</td></tr>
@@ -3728,6 +3730,36 @@ template&lt;typename VectorType&gt; </div>
 
 <p>Newton-Raphson step for reciprocal refinement: (2 - a * b) / 2. </p>
 <p>Feeds into the standard NR iteration: est = est * ReciprocalStep(value * est) </p><dl class="section note"><dt>Note</dt><dd>Only defined for floating-point types. </dd></dl>
+
+</div>
+</div>
+<a id="a968bb0ca0993586f339981bb857b983c" name="a968bb0ca0993586f339981bb857b983c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a968bb0ca0993586f339981bb857b983c">&#9670;&#160;</a></span>RoundedProduct()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename VectorType&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">ace VectorType <a class="el" href="classargon_1_1Vector.html">argon::Vector</a>&lt; VectorType &gt;::RoundedProduct </td>
+          <td>(</td>
+          <td class="paramtype">VectorType</td>          <td class="paramname"><span class="paramname"><em>product</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel static">static</span><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>The product of a float multiply, rounded before any operation that takes it (ARGON_FENCE_FLOAT_PRODUCTS). </p>
+<p>Emits nothing. AArch64 takes an empty asm, as older Clangs' __arithmetic_fence is x86 only; x86 takes the fence, as its asm has no register for a 64-bit vector. </p>
 
 </div>
 </div>

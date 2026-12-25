@@ -307,6 +307,8 @@ Macros</h2></td></tr>
 <tr class="memdesc:afcd6a7fb7ee51b796ad46864696fee08"><td class="mdescLeft">&#160;</td><td class="mdescRight">True where GCC compiles AArch32 NEON code without -ffast-math: it then scalarises generic vector-extension float arithmetic, comparisons and ?  <br /></td></tr>
 <tr class="memitem:a76dbea775271ca2b53d0cb660783670b" id="r_a76dbea775271ca2b53d0cb660783670b"><td class="memItemLeft">#define&#160;</td><td class="memItemRight"><a class="el" href="#a76dbea775271ca2b53d0cb660783670b">ARGON_STRICT_FLOAT</a></td></tr>
 <tr class="memdesc:a76dbea775271ca2b53d0cb660783670b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Opens each body that does float arithmetic with vector operators: Clang fixes a float operation's semantics in the function body that contains it, and inlining keeps them, so with this an includer's fast-math flags (-funsafe-math-optimizations, -ffast-math) cannot fuse, reorder or take a reciprocal of <a class="el" href="classArgon.html">Argon</a>'s float arithmetic: a lane rounds as the same expression written in scalar code with IEEE semantics.  <br /></td></tr>
+<tr class="memitem:a2219361815f1c70ecaf08b2758cc4e49" id="r_a2219361815f1c70ecaf08b2758cc4e49"><td class="memItemLeft">#define&#160;</td><td class="memItemRight"><a class="el" href="#a2219361815f1c70ecaf08b2758cc4e49">ARGON_FENCE_FLOAT_PRODUCTS</a>&#160;&#160;&#160;false</td></tr>
+<tr class="memdesc:a2219361815f1c70ecaf08b2758cc4e49"><td class="mdescLeft">&#160;</td><td class="mdescRight">True where a float product needs a barrier to keep its own rounding.  <br /></td></tr>
 <tr class="memitem:afb9b5272fcd759016ad82efbd92ec7f7" id="r_afb9b5272fcd759016ad82efbd92ec7f7"><td class="memItemLeft">#define&#160;</td><td class="memItemRight"><a class="el" href="#afb9b5272fcd759016ad82efbd92ec7f7">ARGON_HAS_CRYPTO</a>&#160;&#160;&#160;false</td></tr>
 <tr class="memdesc:afb9b5272fcd759016ad82efbd92ec7f7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set to 1 when the AES and PMULL crypto intrinsics are available.  <br /></td></tr>
 </table><table class="memberdecls">
@@ -325,6 +327,23 @@ constexpr Platform&#160;</td><td class="memItemRight"><b>argon::platform</b> = P
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Header file for SIMD features and platform detection. </p>
 </div><a name="doc-define-members" id="doc-define-members"></a><h2 id="header-doc-define-members" class="groupheader">Macro Definition Documentation</h2>
+<a id="a2219361815f1c70ecaf08b2758cc4e49" name="a2219361815f1c70ecaf08b2758cc4e49"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2219361815f1c70ecaf08b2758cc4e49">&#9670;&#160;</a></span>ARGON_FENCE_FLOAT_PRODUCTS</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define ARGON_FENCE_FLOAT_PRODUCTS&#160;&#160;&#160;false</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>True where a float product needs a barrier to keep its own rounding. </p>
+<p>Clang's fast-math flags also let LLVM's code generator fuse any multiply with the add that takes it, which ARGON_STRICT_FLOAT cannot turn off: it acts on the IR. Only targets that generate a fused multiply-add from the two need it: AArch64, and x86 with FMA. (LLVM does not for the vectors of AArch32, where the barrier would cost the unfused vmla.) </p>
+
+</div>
+</div>
 <a id="afcd6a7fb7ee51b796ad46864696fee08" name="afcd6a7fb7ee51b796ad46864696fee08"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#afcd6a7fb7ee51b796ad46864696fee08">&#9670;&#160;</a></span>ARGON_GCC_AARCH32_FLOAT</h2>
 
