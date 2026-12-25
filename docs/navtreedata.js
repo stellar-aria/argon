@@ -94,8 +94,8 @@ var NAVTREEINDEX =
 [
 "a32_8hpp_source.html",
 "classargon_1_1Predicate.html#a6c6096ae4eedcb0a32bf2fb487ec2cb6",
-"classargon_1_1Vector.html#ab3bace955fc2ce7f01f70d43d71aae3f",
-"lane__helpers_8hpp_source.html"
+"classargon_1_1Vector.html#ab2bf25e981460042b2c03c7de78d9fa9",
+"index.html#autotoc_md9"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronization';
