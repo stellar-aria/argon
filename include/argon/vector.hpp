@@ -61,6 +61,13 @@ class Vector {
   /// Whether arithmetic may use the compiler's generic vector extensions (see ARGON_GCC_AARCH32_FLOAT).
   static constexpr bool extension_arithmetic =
       ARGON_USE_COMPILER_EXTENSIONS && !(ARGON_GCC_AARCH32_FLOAT && std::is_floating_point_v<scalar_type>);
+  /// Whether Multiply and MultiplyAdd by a ConstLane use the by-lane intrinsics: 16- and 32-bit integers, and float
+  /// where its arithmetic isn't on the vector extensions. NEON has no by-lane multiply for 8- and 64-bit integers, and
+  /// the compiler may fuse the float intrinsic, which MultiplyAdd must not be (see ARGON_STRICT_FLOAT); those take the
+  /// lane as a scalar.
+  static constexpr bool multiplies_by_lane =
+      (std::is_integral_v<scalar_type> && (sizeof(scalar_type) == 2 || sizeof(scalar_type) == 4)) ||
+      (std::is_same_v<scalar_type, float> && !extension_arithmetic);
 #ifdef ARGON_PLATFORM_MVE
   static constexpr bool mve_platform = true;  ///< Whether this is the MVE (Helium) platform.
 #else
@@ -470,10 +477,16 @@ class Vector {
   /// Multiply a vector by a lane value
   ace argon_type Multiply(lane_type b) const { return neon::multiply_lane(vec_, b.vec(), b.lane()); }
 
-  ///  Multiply a vector by a lane value
-  template <size_t LaneIndex>
-  ace argon_type Multiply(const_lane_type<LaneIndex> b) const {
-    return neon::multiply_lane(vec_, b.vec(), b.lane());
+  /// Multiply a vector by a lane value
+  /// @details The lane's vector may be const, and of either width.
+  template <size_t LaneIndex, typename LaneVector>
+    requires std::is_same_v<simd::Scalar_t<std::remove_cv_t<LaneVector>>, scalar_type>
+  ace argon_type Multiply(ConstLane<LaneIndex, LaneVector> b) const {
+    if constexpr (multiplies_by_lane) {
+      return neon::multiply_lane(vec_, b.vec(), b.lane());
+    } else {
+      return Multiply(b.Get());
+    }
   }
 #endif
 
@@ -530,15 +543,22 @@ class Vector {
   ace argon_type MultiplyAdd(lane_type b, argon_type c) const { return MultiplyAdd(c, b); }
 
   /// Multiply a vector by a lane value and add a third vector
-  /// @details Equivalent to a + (b * c).
-  template <size_t LaneIndex>
-  ace argon_type MultiplyAdd(argon_type b, const_lane_type<LaneIndex> c) const {
-    return simd::multiply_add_lane(vec_, b.vec(), c.vec(), c.lane());
+  /// @details Equivalent to a + (b * c). The lane's vector may be const, and of either width.
+  template <size_t LaneIndex, typename LaneVector>
+    requires std::is_same_v<simd::Scalar_t<std::remove_cv_t<LaneVector>>, scalar_type>
+  ace argon_type MultiplyAdd(argon_type b, ConstLane<LaneIndex, LaneVector> c) const {
+    if constexpr (multiplies_by_lane) {
+      return simd::multiply_add_lane(vec_, b.vec(), c.vec(), c.lane());
+    } else {
+      return MultiplyAdd(b, c.Get());
+    }
   }
+
   /// Multiply a vector by a lane value and add a third vector
-  /// @details Equivalent to a + (b * c).
-  template <size_t LaneIndex>
-  ace argon_type MultiplyAdd(const_lane_type<LaneIndex> b, argon_type c) const {
+  /// @details Equivalent to a + (b * c). The lane's vector may be const, and of either width.
+  template <size_t LaneIndex, typename LaneVector>
+    requires std::is_same_v<simd::Scalar_t<std::remove_cv_t<LaneVector>>, scalar_type>
+  ace argon_type MultiplyAdd(ConstLane<LaneIndex, LaneVector> b, argon_type c) const {
     return MultiplyAdd(c, b);
   }
 #endif
@@ -608,6 +628,22 @@ class Vector {
     return simd::multiply_add_fused(vec_, b.vec_, c);
   }
 
+  /// Multiply a float vector by a lane value and add a third vector, fused
+  /// @details Equivalent to a + (b * c) with one rounding. The lane's vector may be const, and of either width.
+  template <size_t LaneIndex, typename LaneVector>
+    requires std::same_as<scalar_type, float> && std::same_as<simd::Scalar_t<std::remove_cv_t<LaneVector>>, float>
+  ace argon_type MultiplyAddFused(argon_type b, ConstLane<LaneIndex, LaneVector> c) const {
+    return MultiplyAddFused(b, FusedLaneOperand(c));
+  }
+
+  /// Multiply a float vector by a lane value and add a third vector, fused
+  /// @details Equivalent to a + (b * c) with one rounding.
+  ace argon_type MultiplyAddFused(argon_type b, lane_type c) const
+    requires std::same_as<scalar_type, float>
+  {
+    return MultiplyAddFused(b, c.Get());
+  }
+
   /// Multiply two float vectors and subtract from a third vector, fused
   /// @details Equivalent to a - (b * c) with one rounding.
   ace argon_type MultiplySubtractFused(argon_type b, argon_type c) const
@@ -626,6 +662,22 @@ class Vector {
 #else
     return simd::multiply_subtract_fused(vec_, b.vec_, c);
 #endif
+  }
+
+  /// Multiply a float vector by a lane value and subtract from a third vector, fused
+  /// @details Equivalent to a - (b * c) with one rounding. The lane's vector may be const, and of either width.
+  template <size_t LaneIndex, typename LaneVector>
+    requires std::same_as<scalar_type, float> && std::same_as<simd::Scalar_t<std::remove_cv_t<LaneVector>>, float>
+  ace argon_type MultiplySubtractFused(argon_type b, ConstLane<LaneIndex, LaneVector> c) const {
+    return MultiplySubtractFused(b, FusedLaneOperand(c));
+  }
+
+  /// Multiply a float vector by a lane value and subtract from a third vector, fused
+  /// @details Equivalent to a - (b * c) with one rounding.
+  ace argon_type MultiplySubtractFused(argon_type b, lane_type c) const
+    requires std::same_as<scalar_type, float>
+  {
+    return MultiplySubtractFused(b, c.Get());
   }
 #endif
 
@@ -2040,6 +2092,25 @@ class Vector {
   ace static argon_type IotaHelper(scalar_type start, std::index_sequence<Ints...>) {
     return VectorType{static_cast<scalar_type>(start + Ints)...};
   }
+
+#if ARGON_HAS_FUSED_MULTIPLY_ADD
+  /// @brief A float lane as the last operand of a fused multiply-add.
+  /// @details AArch32 has no by-lane vfma, and GCC would read the lane through a core register to duplicate it: there
+  /// it is duplicated on NEON. Elsewhere it is the scalar, which the compilers fold into a by-lane fmla.
+  template <size_t LaneIndex, typename LaneVector>
+  ace static auto FusedLaneOperand(ConstLane<LaneIndex, LaneVector> lane) {
+#if defined(__ARM_NEON) && __ARM_ARCH < 8
+    constexpr int local_lane = LaneIndex % 2;  // vec() is the float32x2_t that holds the lane
+    if constexpr (simd::is_quadword_v<VectorType>) {
+      return argon_type{simd::duplicate_lane_quad<local_lane>(lane.vec())};
+    } else {
+      return argon_type{simd::duplicate_lane<local_lane>(lane.vec())};
+    }
+#else
+    return lane.Get();
+#endif
+  }
+#endif
 
   VectorType vec_;
 };

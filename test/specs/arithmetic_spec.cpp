@@ -186,6 +186,20 @@ auto describe_multiply_add = describe("MultiplyAdd", ${
     expect(ss.GetLane<2>()).to_equal(fused);
   });
 
+  it("fused methods round once by a lane of a const or non-const vector", _{
+    const float b = 1.0f + 0x1p-23f;
+    const Argon<float> a{-(1.0f + 0x1p-22f)};
+    const float fused = std::fma(b, b, a.to_array()[0]);  // 2^-46
+    const Argon<float> const_lanes{0.0f, b, 0.0f, -b};
+    Argon<float> lanes = const_lanes;
+    expect(a.MultiplyAddFused(Argon<float>{b}, const_lanes.GetLane<1>()).to_array()[2]).to_equal(fused);
+    expect(a.MultiplyAddFused(Argon<float>{b}, lanes.GetLane<1>()).to_array()[2]).to_equal(fused);
+    expect(a.MultiplyAddFused(Argon<float>{b}, lanes[1]).to_array()[2]).to_equal(fused);
+    expect(a.MultiplySubtractFused(Argon<float>{b}, const_lanes.GetLane<3>()).to_array()[2]).to_equal(fused);
+    expect(a.MultiplySubtractFused(Argon<float>{b}, lanes.GetLane<3>()).to_array()[2]).to_equal(fused);
+    expect(a.MultiplySubtractFused(Argon<float>{b}, lanes[3]).to_array()[2]).to_equal(fused);
+  });
+
 #ifndef ARGON_PLATFORM_MVE  // MVE has no 64-bit vectors
   it("fused methods exist on the doubleword float vector", _{
     const float b = 1.0f + 0x1p-23f;
@@ -195,6 +209,11 @@ auto describe_multiply_add = describe("MultiplyAdd", ${
     expect(r.GetLane<1>()).to_equal(fused);
     const ArgonHalf<float> s = ArgonHalf<float>{a}.MultiplySubtractFused(ArgonHalf<float>{b}, -b);
     expect(s.GetLane<0>()).to_equal(fused);
+    const Argon<float> wide_lanes{0.0f, 0.0f, 0.0f, b};
+    ArgonHalf<float> half_lanes{0.0f, b};
+    expect(ArgonHalf<float>{a}.MultiplyAddFused(ArgonHalf<float>{b}, half_lanes.GetLane<1>()).to_array()[0]).to_equal(fused);
+    expect(ArgonHalf<float>{a}.MultiplyAddFused(ArgonHalf<float>{b}, wide_lanes.GetLane<3>()).to_array()[0]).to_equal(fused);
+    expect(Argon<float>{a}.MultiplyAddFused(Argon<float>{b}, half_lanes.GetLane<1>()).to_array()[0]).to_equal(fused);
   });
 #endif
 #endif
