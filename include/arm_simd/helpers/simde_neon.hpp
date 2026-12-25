@@ -14,6 +14,11 @@
 #ifndef SIMDE_ARM_NEON_A64V8_ENABLE_NATIVE_ALIASES
 #define SIMDE_ARM_NEON_A64V8_ENABLE_NATIVE_ALIASES
 #endif
+// On Windows, SIMDe includes <intrin.h> halfway through <arm/neon.h>, after it has aliased the CRC32 names (see below).
+// Included first, <intrin.h> declares its functions before there are any aliases to rewrite them.
+#ifdef _MSC_VER
+#include <intrin.h>
+#endif
 #include <arm/neon.h>
 
 // SIMDe also aliases the ACLE CRC32 intrinsics, whose names x86's <ia32intrin.h> declares as its own functions.
