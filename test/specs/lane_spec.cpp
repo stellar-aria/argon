@@ -347,7 +347,7 @@ auto describe_from_lane = describe("FromLane", ${
   });
 });
 
-// ── Multiply / MultiplyAdd by a lane ───────────────────────────────────────
+// ── Multiply / MultiplyAdd / MultiplySubtract by a lane ────────────────────
 
 #ifndef ARGON_PLATFORM_MVE
 /// Whether multiplying V by lane `Lane` of a LaneV matches the scalar arithmetic, with the lane's vector const and not.
@@ -366,19 +366,25 @@ bool multiplies_by_lane() {
   LaneV lanes = LaneV::Load(l.data());
   const LaneV const_lanes = lanes;
 
-  auto matches = [&](V product, V sum, V sum_lane_first) {
+  auto matches = [&](V product, V sum, V sum_lane_first, V difference, V difference_lane_first) {
     const auto p = product.to_array(), s = sum.to_array(), f = sum_lane_first.to_array();
+    const auto d = difference.to_array(), e = difference_lane_first.to_array();
     for (size_t i = 0; i < V::lanes; ++i) {
       if (p[i] != static_cast<T>(a[i] * l[Lane])) return false;
       if (s[i] != static_cast<T>(a[i] + b[i] * l[Lane]) || f[i] != s[i]) return false;
+      if (d[i] != static_cast<T>(a[i] - b[i] * l[Lane]) || e[i] != d[i]) return false;
     }
     return true;
   };
   return matches(va.Multiply(lanes.template GetLane<Lane>()), va.MultiplyAdd(vb, lanes.template GetLane<Lane>()),
-                 va.MultiplyAdd(lanes.template GetLane<Lane>(), vb)) &&
+                 va.MultiplyAdd(lanes.template GetLane<Lane>(), vb),
+                 va.MultiplySubtract(vb, lanes.template GetLane<Lane>()),
+                 va.MultiplySubtract(lanes.template GetLane<Lane>(), vb)) &&
          matches(va.Multiply(const_lanes.template GetLane<Lane>()),
                  va.MultiplyAdd(vb, const_lanes.template GetLane<Lane>()),
-                 va.MultiplyAdd(const_lanes.template GetLane<Lane>(), vb));
+                 va.MultiplyAdd(const_lanes.template GetLane<Lane>(), vb),
+                 va.MultiplySubtract(vb, const_lanes.template GetLane<Lane>()),
+                 va.MultiplySubtract(const_lanes.template GetLane<Lane>(), vb));
 }
 
 /// multiplies_by_lane for the first and last lanes, of a vector as wide as the multiplicand and of the other width.
@@ -391,7 +397,7 @@ bool multiplies_by_lanes() {
          multiplies_by_lane<Q, D, D::lanes - 1>() && multiplies_by_lane<D, Q, Q::lanes - 1>();
 }
 
-auto describe_multiply_lane = describe("Multiply and MultiplyAdd by a lane", ${
+auto describe_multiply_lane = describe("Multiply, MultiplyAdd and MultiplySubtract by a lane", ${
   it("multiplies 8-bit lanes", _{
     expect(multiplies_by_lanes<int8_t>()).to_be_true();
     expect(multiplies_by_lanes<uint8_t>()).to_be_true();
@@ -412,12 +418,15 @@ auto describe_multiply_lane = describe("Multiply and MultiplyAdd by a lane", ${
     expect(multiplies_by_lanes<float>()).to_be_true();
   });
 
-  it("rounds the product before adding, as MultiplyAdd by a scalar does", _{
+  it("rounds the product before adding or subtracting, as by a scalar", _{
     // (1 + 2^-12)^2 rounds to 1 + 2^-11; fused, the sum would keep the 2^-24.
     const Argon<float> a{-(1.0f + 0x1p-11f)}, b{1.0f + 0x1p-12f};
     Argon<float> lanes = b;
     expect(a.MultiplyAdd(b, lanes.template GetLane<1>()).to_array()[0]).to_equal(0.0f);
     expect(a.MultiplyAdd(b, b.template GetLane<1>()).to_array()[0]).to_equal(0.0f);
+    const Argon<float> c = -a;
+    expect(c.MultiplySubtract(b, lanes.template GetLane<1>()).to_array()[0]).to_equal(0.0f);
+    expect(c.MultiplySubtract(b, b.template GetLane<1>()).to_array()[0]).to_equal(0.0f);
   });
 });
 #endif
